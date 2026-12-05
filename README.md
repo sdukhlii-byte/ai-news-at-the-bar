@@ -1,0 +1,47 @@
+# AI News at the Bar: autoposter
+
+Two Telegram channels, one service:
+
+| | RU | EN |
+|---|---|---|
+| Channel | «Новости ИИ \| Нейронки у стойки» @ii_novosti_u_stoiki | «AI News at the Bar» @ai_news_at_the_bar |
+| chat_id | -1005995692472 | -1005872772765 |
+| Bot | @postragentapp (admin in both) | same |
+
+Personal project. Runs on the personal Railway account (sdukhlii-byte), never on the GG or Coinplay accounts.
+
+## What it does, per slot
+1. **News**: newest unused item from the AI Поток digest (`DIGEST_SITE`, public site; item page gives title, summary, sources). Fetches the primary source page too, so facts are grounded in it. Skips casino/betting topics. Each channel tracks its own used items and prefers news the sibling channel hasn't used.
+2. **Write** (`TEXT_MODEL`): style guide sections (RU: 1-8, 10, 11; EN: 12) + last 15 journal entries + banned phrases. Format is chosen per post: long (1100-1900 chars, `sendMessage` + `link_preview_options` with `show_above_text`, cover served from the service's own `/covers/`) or short (≤950 chars, `sendPhoto` + caption). Ratio `SHORT_POST_RATIO`.
+3. **Check** (no LLM): visible length, balanced tags, bold first line, ≤3 subheadings (≤2 EN), ≤3 quotes, no hashtags/CTA, banned phrases, anti-repeat vs journal (similar subheading / ending / headline = rejected). **Fact check** (`CHECK_MODEL`): every number, name, date and quote must be in the source, else rewrite with feedback (4 tries, then the slot is skipped, never posted).
+4. **Cover** (`gpt-image-2`, 1024x1024): palette rotates, generic fictional characters only; a vision pass verifies the headline text came out verbatim (up to 3 tries).
+5. **Send**, then write used-phrases journal + used item to the volume.
+
+## Schedule (Europe/Madrid)
+`POST_TIMES_RU`, `POST_TIMES_EN` = `11:00,19:00` (Stan's choice: 2 per day per channel). To use "N per day" instead, clear `POST_TIMES_<LANG>` and set `POSTS_PER_DAY_<LANG>`; slots are spread evenly between `WINDOW_START` and `WINDOW_END`. A slot fires only inside `MISSED_GRACE_MIN` (30) minutes after its time, so flipping the switch at 15:00 doesn't flood the channel with missed posts. Slots are written to state before sending, so a crash/redeploy can't double-post.
+
+## THE switch
+`POSTING_ENABLED=false` (default): scheduler runs and logs `[slot] ... due, POSTING_ENABLED=false -> nothing generated, nothing sent`; no OpenAI spend, no Telegram calls.
+`POSTING_ENABLED=true`: goes live at the next slot.
+
+## Volume
+Mount at `/data`: `state.json`, `used-phrases-ru.json`, `used-phrases-en.json` (seeded from `seed/`), `covers/`.
+
+## Env
+See `.env.example`. Secrets: `TELEGRAM_BOT_TOKEN`, `OPENAI_API_KEY` (Railway service variables only).
+
+## CLI (Railway shell or local)
+- `python -m app.cli schedule`
+- `python -m app.cli dry-run ru|en`: full generation into `/data/dryrun/<id>/`, sends nothing, records nothing
+- `python -m app.cli send-seed ru|en`: sends the approved test posts from `seed_posts/` (refuses unless `POSTING_ENABLED=true`), then journals them
+
+## Personal hosting options (not GG / Coinplay)
+1. **Railway, personal account sdukhlii-byte** (chosen): Dockerfile + volume + variables, ~$1-3/month for an idle Python loop plus image/LLM spend.
+2. Fly.io personal account: also Dockerfile + volume, free-ish tier for one small machine.
+3. Small VPS (Hetzner/Contabo, ~€4/month) with `docker run` + systemd: most control, you maintain it.
+4. Home server / Raspberry Pi with Docker: free, but depends on home uptime and internet.
+5. Render background worker (paid plan for a persistent disk).
+Only Railway/Fly/VPS give a stable public URL for covers; the link-preview format needs one.
+
+## Costs per post (estimate)
+Image medium ≈ $0.05, text + checks a few cents. 4 posts/day ≈ $0.3-0.5/day.

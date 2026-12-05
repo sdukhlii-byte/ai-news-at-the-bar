@@ -1,0 +1,9 @@
+{
+  "method": "sendPhoto",
+  "photo_file": "cover.png",
+  "params": {
+    "chat_id": -1005872772765,
+    "caption": "<b>a16z passed on an AI-text detector. Then it led the startup's $50M round</b>\n\nOn December 3, Pangram, a New York startup that marks text as human, AI-assisted or AI-generated, announced a <a href=\"https://thenextweb.com/news/pangram-50m-series-a-a16z-ai-detection\">$50M Series A</a> led by Andreessen Horowitz. Per Silicon Republic, that's a $250M valuation. Bloomberg says a $9M round in July valued it at about $50M.\n\na16z had passed on Pangram at an earlier stage. Partner Olivia Moore on that decision:\n\n<blockquote>a mistake that I got to correct this year</blockquote>\n\n<b>1 in 10,000</b>\n\nThat's how often Pangram says it wrongly flags a human text. Nobody has checked the figure independently. In August the detector marked a Berkeley professor's op-ed as partly AI; she said she'd used AI only for editing.\n\nPew Research, using an open version of the tool, estimated that 10% of the web shows signs of AI authorship. The error rate is still the company's own number 🧾",
+    "parse_mode": "HTML"
+  }
+}

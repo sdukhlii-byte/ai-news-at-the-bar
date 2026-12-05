@@ -1,0 +1,33 @@
+"""python -m app.cli dry-run ru|en   -> generate a full post into DATA_DIR/dryrun, send nothing
+   python -m app.cli send-seed ru|en -> send the approved test post stored in seed_posts/ (needs POSTING_ENABLED=true)
+   python -m app.cli schedule        -> print today's slots"""
+import json, sys, shutil
+from . import config, state, jobs, telegram
+
+def main():
+    state.init(); cmd = sys.argv[1]
+    if cmd == "dry-run":
+        d, meta = jobs.dry_run(sys.argv[2]); print("dry-run saved to", d, "| chars", meta["visible_chars"], "| fmt", meta["fmt"], "|", meta["item"]["url"])
+    elif cmd == "schedule":
+        for k in config.CHANNELS: print(k, [t.strftime("%H:%M") for t in config.slots_for(k)])
+    elif cmd == "send-seed":
+        if not config.POSTING_ENABLED: sys.exit("POSTING_ENABLED is false: refusing to send")
+        lang = sys.argv[2]; d = config.ROOT / "seed_posts" / lang
+        payload = json.loads((d / "payload.json").read_text(encoding="utf-8"))
+        if payload["method"] == "sendPhoto": payload["photo_path"] = str(d / "cover.png")
+        else: payload["params"]["link_preview_options"]["url"] = f"{config.PUBLIC_BASE_URL}/covers/seed_{lang}.png"
+        res = telegram.send(payload); print("sent message_id", res.get("message_id"))
+        # journal it so the autoposter never repeats these phrases or this news item
+        from . import formatter, digest
+        from datetime import datetime
+        meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+        state.add_phrase_entry(lang, formatter.journal_entry(f"seed-{lang}", meta["markup"], meta))
+        st = state.load()
+        try:
+            for it in digest.list_items(40):
+                if set(digest.load_item(it)["sources"]) & set(meta.get("sources", [])):
+                    st["used_items"].setdefault(lang, {})[it["id"]] = datetime.now().isoformat(timespec="seconds")
+        except Exception as e: print("could not mark digest item:", e)
+        st["sent"].append({"lang": lang, "post_id": f"seed-{lang}", "message_id": res.get("message_id")}); state.save(st)
+    else: sys.exit(__doc__)
+if __name__ == "__main__": main()

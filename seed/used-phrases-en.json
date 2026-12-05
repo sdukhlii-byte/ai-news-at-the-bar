@@ -1,0 +1,66 @@
+{
+ "banned_crutches": [
+  "Here's the thing",
+  "Let that sink in",
+  "Buckle up",
+  "Spoiler:",
+  "And that's not all",
+  "Sound familiar?",
+  "In a world where",
+  "The best part?",
+  "pull up a stool",
+  "grab a drink"
+ ],
+ "used": [
+  {
+   "post": "heyyyy",
+   "headline": "How to build an $80M-a-year company: hire nobody, put bots in Slack",
+   "subheadings": [
+    "The org chart",
+    "The summer he wasn't around"
+   ],
+   "first": "On December 4, Kenshi Arasaki, co-founder of A Thinking Ape…",
+   "last": "So for now this is a story about trusting a screenshot. A very well-designed screenshot, I'll give it that.",
+   "emoji": [
+    "🧐",
+    "📣",
+    "🎨",
+    "🎧",
+    "🔍",
+    "🧪",
+    "📊",
+    "⚙️"
+   ],
+   "skeleton": "story + quote + emoji list + caveat quote + dry ending"
+  },
+  {
+   "post": "openai",
+   "headline": "OpenAI published a paper, and the best part of it was found by strangers",
+   "subheadings": [
+    "The side quest",
+    "Who was reading?"
+   ],
+   "first": "Last week OpenAI quietly released a paper written by an AI…",
+   "last": "The robot answered the exam question. Spotting the better one in the margin was left to people 🤷",
+   "emoji": [
+    "🤷"
+   ],
+   "skeleton": "story + two label/question blocks + quote + twist ending with emoji"
+  },
+  {
+   "post": "doomers",
+   "headline": "\"It just went viral\" costs $200,000, straight from the agency's price list",
+   "subheadings": [
+    "Receipts",
+    "One morning, minute by minute"
+   ],
+   "first": "If you live on X, you've seen these launches parked at the top of your feed…",
+   "last": "Go scroll your feed and count how many \"organic\" launches came with an invoice 🧮",
+   "emoji": [
+    "⏱",
+    "🧮"
+   ],
+   "skeleton": "hook + quote + numbers + timeline + quote + imperative question"
+  }
+ ]
+}
