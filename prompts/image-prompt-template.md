@@ -20,26 +20,33 @@
 
 Кириллица в тексте на картинке на `medium` рендерится чисто, если дать текст дословно в кавычках «ёлочках» и добавить слово `exactly`; ошибок на трёх заголовках не было.
 
-## 3. Шаблон промпта
+## 3. Шаблон промпта (v3: шутку несёт картинка, текста почти нет)
+
+Правило обложки v3 (по выгрузке 15 живых обложек, см. `ref/analysis_v3.md`):
+
+- Картинка = шутка. Конкретная абсурдная ситуация, которая работает без подписи: персонаж-маска, робот, вещь в неподходящем месте, буквальная визуализация эвфемизма. Не «портрет с эмоцией» и не иллюстрация заголовка.
+- Текст: основная фраза **не больше 5 слов** (или вообще нет), плюс необязательная плашка **не больше 6 слов**. Всего на обложке максимум 11 слов, обычно 5–8.
+- Основная фраза не пересказывает заголовок поста. Это реплика героя, эвфемизм в «ёлочках» или одно слово-ярлык. Плашка — второй слой подтекста.
+- Регистр обычный (предложение), жирный гротеск, один акцентный цвет на одном слове. Не три строки капса, не плакат.
+- Бар, стойка, бокал, бармен, табурет и любая барная атрибутика на картинке и в тексте запрещены.
+- Реальные люди и двойники запрещены (в референсе их рисуют, у нас нет).
 
 ```
-Square 1:1 news cover for a Russian-language Telegram channel, editorial style:
-{SCENE}.
-{PALETTE_AND_BACKGROUND}.
-Overlay text in {TEXT_POSITION} in very heavy condensed white sans-serif capitals,
-exactly these lines in Russian: «{HEADLINE_LINE_1}» / «{HEADLINE_LINE_2}» / «{HEADLINE_LINE_3}».
-{STICKER_POSITION} a small rounded {STICKER_COLOR} sticker with dark text, exactly: «{STICKER_TEXT}».
-Clean, high contrast, flat graphic text over photo.
-No logos, no watermarks, no other text.
+Square 1:1 cover for a {LANGUAGE}-language Telegram channel, editorial style, photoreal and a bit absurd:
+{SCENE}. The picture itself is the joke and must read without any text.
+{PALETTE_AND_BACKGROUND}. Subject large, 55-70% of the frame.
+[if text] Overlay text in the lower third, bold humanist grotesque sans-serif in sentence case, exactly: «{TEXT}» (one word in the accent color).
+[if sticker] A small rounded sticker with dark text near it, exactly: «{STICKER}».
+[if no text] No text at all on the image.
+Fictional generic characters only, no real people or look-alikes. No logos, no watermarks, no other text, no bar, drinks or glassware.
 ```
 
 Правила заполнения:
 
-- `{SCENE}`: один живой человек (или человек + робот) с гротескно-выразительной эмоцией, связанной с историей; фотореализм, 55–70% кадра. Реальных публичных людей не называть — описывать обобщённого персонажа.
-- `{PALETTE_AND_BACKGROUND}`: выбрать одно из пяти семейств палитры; не использовать одну и ту же палитру в двух соседних постах.
-- `{HEADLINE}`: до 3 строк, до ~20 знаков в строке, заглавные; ключевая цифра или слово отдельной строкой. Текст берётся из заголовка поста, но короче.
-- `{STICKER_TEXT}`: до 28 знаков, строчными, второй смысл или подкол.
-- После генерации бот проверяет картинку (OCR или модель-проверка), что заголовок совпал дословно; если нет — один повтор на `quality=low`, затем на `medium`.
+- `{SCENE}`: одна короткая абсурдная сцена на английском, 1–2 предложения; называем, что именно смешно (joke).
+- `{PALETTE_AND_BACKGROUND}`: одно из пяти семейств; не повторять в двух соседних постах.
+- `{TEXT}` ≤5 слов, `{STICKER}` ≤6 слов; допустимо пустое.
+- После генерации бот проверяет картинку моделью: текст совпал дословно и нет лишнего текста; иначе до двух повторов.
 
 ## 4. Готовые примеры (использованы для обложек)
 

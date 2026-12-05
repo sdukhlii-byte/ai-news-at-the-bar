@@ -3,13 +3,13 @@ import json, time, uuid
 from datetime import datetime
 from . import config, state, digest, writer, images, formatter, telegram
 
-def build(lang, st):
+def build(lang, st, force_item=None, force_fmt=None):
     """Pick news -> write -> cover -> payload. Sends nothing, mutates nothing except covers on disk."""
     used_here = set(st["used_items"].get(lang, {}))
     other = set().union(*[set(v) for k, v in st["used_items"].items() if k != lang]) if st["used_items"] else set()
-    item = digest.pick(used_here, other)
+    item = digest.pick_by_id(force_item) if force_item else digest.pick(used_here, other)
     if not item: raise RuntimeError("no unused digest items")
-    fmt = writer.choose_format(st, lang)
+    fmt = force_fmt or writer.choose_format(st, lang)
     spec, markup, html_text = writer.write(lang, item, fmt)
     post_id = f"{lang}-{datetime.now():%Y%m%d-%H%M}-{uuid.uuid4().hex[:4]}"
     cover_path, img_prompt = images.make_cover(lang, spec["cover"], st, post_id)
@@ -39,11 +39,12 @@ def publish(lang, st):
     state.save(st)
     return meta, res
 
-def dry_run(lang):
+def dry_run(lang, force_item=None, force_fmt=None):
     """Full generation, nothing sent, nothing recorded. Output in DATA_DIR/dryrun/<post_id>/."""
     st = state.load()
-    payload, meta, spec = build(lang, st)
+    payload, meta, spec = build(lang, st, force_item, force_fmt)
     d = config.DATA_DIR / "dryrun" / meta["post_id"]; d.mkdir(parents=True, exist_ok=True)
     (d / "payload.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    (d / "spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
     (d / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     return d, meta

@@ -1,4 +1,4 @@
-"""python -m app.cli dry-run ru|en   -> generate a full post into DATA_DIR/dryrun, send nothing
+"""python -m app.cli dry-run ru|en [item_id [photo|message]]   -> generate a full post into DATA_DIR/dryrun, send nothing
    python -m app.cli send-seed ru|en -> send the approved test post stored in seed_posts/ (needs POSTING_ENABLED=true)
    python -m app.cli schedule        -> print today's slots"""
 import json, sys, shutil
@@ -7,7 +7,7 @@ from . import config, state, jobs, telegram
 def main():
     state.init(); cmd = sys.argv[1]
     if cmd == "dry-run":
-        d, meta = jobs.dry_run(sys.argv[2]); print("dry-run saved to", d, "| chars", meta["visible_chars"], "| fmt", meta["fmt"], "|", meta["item"]["url"])
+        a = sys.argv[3:]; d, meta = jobs.dry_run(sys.argv[2], a[0] if a else None, a[1] if len(a) > 1 else None); print("dry-run saved to", d, "| chars", meta["visible_chars"], "| fmt", meta["fmt"], "|", meta["item"]["url"])
     elif cmd == "schedule":
         for k in config.CHANNELS: print(k, [t.strftime("%H:%M") for t in config.slots_for(k)])
     elif cmd == "send-seed":

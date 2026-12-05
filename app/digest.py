@@ -52,3 +52,10 @@ def pick(used_ids, avoid_ids=()):
         item["source_texts"] = [(u, fetch_source_text(u)) for u in item["sources"][:2]]
         return item
     return None
+
+def pick_by_id(item_id):
+    """Load a specific digest item (used for samples/dry-runs of an already known news item)."""
+    it = {"id": item_id, "url": f"{config.DIGEST_SITE}/post/{item_id}"}
+    item = load_item(it)
+    item["source_texts"] = [(u, fetch_source_text(u)) for u in item["sources"][:2]]
+    return item

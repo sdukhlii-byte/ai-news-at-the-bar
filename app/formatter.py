@@ -30,11 +30,34 @@ def tags_balanced(h):
             if not stack or stack.pop() != tag: return False
     return not stack
 
+BAR_RU = re.compile(r"\bбар(?:а|е|у|ом|ы|ов|ах)?\b|бармен|барн(?:ый|ая|ое|ой|ую|ые|ых|ого|ому|ым|ыми|ой)\b|барист|стойк|табурет|налей|налил|нальём|наливает|посошок|рюмк|бокал|за счёт заведения|за счет заведения|кабак|паб\b", re.I)
+BAR_EN = re.compile(r"\bbars?\b|bartend|barkeep|barstool|\bstools?\b|\bpubs?\b|tavern|last call|nightcap|\bon the house\b|\bcheers\b|\bpour(?:s|ed|ing)?\b|\bpint\b|\bbar tab\b|\bcounter\b", re.I)
+
+def bar_words(lang, text):
+    """Bar/bartender/counter imagery is banned everywhere in text and covers (the concept lives only in name + avatar)."""
+    rx = BAR_RU if lang == "ru" else BAR_EN
+    return sorted({m.group(0).lower() for m in rx.finditer(re.sub(r"\s+", " ", text))})
+
+def cover_errors(lang, cover, headline=""):
+    errs = []
+    txt, st = (cover.get("text") or "").strip(), (cover.get("sticker") or "").strip()
+    if len(txt.split()) > 5: errs.append(f"cover text too long ({len(txt.split())} words, max 5)")
+    if len(st.split()) > 6: errs.append(f"cover sticker too long ({len(st.split())} words, max 6)")
+    if len((txt + " " + st).split()) > 11: errs.append("cover has more than 11 words in total")
+    bad = bar_words(lang, " ".join([txt, st])) + bar_words("en", cover.get("scene", ""))
+    if bad: errs.append("bar imagery on the cover: " + ", ".join(bad))
+    if txt and headline:
+        a = set(re.findall(r"\w+", txt.lower())); b = set(re.findall(r"\w+", headline.lower()))
+        if len(a) >= 3 and len(a & b) / len(a) > 0.6: errs.append("cover text restates the post headline: make it a punchline, a fake quote or a euphemism in quotes")
+    if not cover.get("scene"): errs.append("cover has no scene")
+    return errs
+
 def validate(lang, markup, html_text, fmt, used, banned, max_subheads=3):
     """Returns a list of problems; empty list = OK. fmt is 'photo' (caption <=1024) or 'message' (<=4096)."""
     errs = []
     vis = visible_len(html_text)
     if fmt == "photo" and vis > 1024: errs.append(f"caption too long: {vis} > 1024")
+    if fmt == "message" and vis > 2300: errs.append(f"message too long for this channel: {vis} > 2300 (aim 1100-1900)")
     if fmt == "message" and vis > 4096: errs.append(f"message too long: {vis} > 4096")
     if not tags_balanced(html_text): errs.append("unbalanced tags")
     first = markup.strip().split("\n")[0]
@@ -49,6 +72,8 @@ def validate(lang, markup, html_text, fmt, used, banned, max_subheads=3):
     low = markup.lower()
     for ph in banned:
         if ph.lower() in low: errs.append(f"banned phrase: {ph}")
+    bw = bar_words(lang, re.sub(r"<[^>]+>", " ", html_text))
+    if bw: errs.append("bar imagery is banned in posts: " + ", ".join(bw) + " (rewrite without any bar/counter/stool/drink-pouring wording)")
     if lang == "ru":
         plain = re.sub(r"<[^>]+>", " ", html_text)
         runs = re.findall(r"\b[A-Za-z][A-Za-z'-]+(?:\s+[a-z][A-Za-z'-]+){1,}", plain)   # 'average profit', 'total revenue'
