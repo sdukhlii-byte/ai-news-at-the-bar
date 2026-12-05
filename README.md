@@ -4,7 +4,7 @@ Two Telegram channels, one service:
 
 | | RU | EN |
 |---|---|---|
-| Channel | «Новости ИИ \| Нейронки у стойки» @ii_novosti_u_stoiki | «AI News at the Bar» @ai_news_at_the_bar |
+| Channel | «Новости ИИ и нейросетей \| ChatGPT» @ii_novosti_u_stoiki | «AI News \| ChatGPT & Neural Networks» @ai_news_at_the_bar |
 | chat_id | -1005995692472 | -1005872772765 |
 | Bot | @postragentapp (admin in both) | same |
 
