@@ -8,6 +8,41 @@ _lock = threading.Lock()
 
 def _p(name): return config.DATA_DIR / name
 
+
+# Digest item IDs that were already published as the approved seed posts (both channels skip them).
+PUBLISHED_SEED_ITEMS = {
+    "andon": "500a1ad4-773d-453e-9a48-2917ce67060b",
+    "pangram": "709562b7-04d2-4e11-bbd7-57753916a491",
+}
+
+def seed_journaled():
+    return _p("seed_journaled.flag").exists()
+
+def journal_published_seeds():
+    """Idempotent: write used_items + used-phrases for the live seed posts onto the volume, once."""
+    flag = _p("seed_journaled.flag")
+    if flag.exists():
+        return False
+    from . import formatter
+    now = datetime.now().isoformat(timespec="seconds")
+    st = load()
+    for lang in config.CHANNELS:
+        st["used_items"].setdefault(lang, {})
+        for iid in PUBLISHED_SEED_ITEMS.values():
+            st["used_items"][lang].setdefault(iid, now)
+        meta_path = config.ROOT / "seed_posts" / lang / "meta.json"
+        if not meta_path.exists():
+            continue
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        entry = formatter.journal_entry(f"seed-{lang}", meta["markup"], meta)
+        already = {u.get("headline") for u in phrases(lang).get("used", [])}
+        if entry["headline"] not in already:
+            add_phrase_entry(lang, entry)
+    save(st)
+    flag.write_text(now + "\n", encoding="utf-8")
+    return True
+
+
 def init():
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     (config.DATA_DIR / "covers").mkdir(exist_ok=True)
@@ -15,7 +50,8 @@ def init():
         dst = _p(ch["phrases_file"])
         if not dst.exists():
             shutil.copy(config.ROOT / "seed" / ch["phrases_file"], dst)
-    # seed posts (test posts awaiting approval): make their covers servable
+    journal_published_seeds()
+    # seed posts: make their covers servable
     sp = config.ROOT / "seed_posts"
     if sp.exists():
         for f in sp.glob("*/cover.png"):

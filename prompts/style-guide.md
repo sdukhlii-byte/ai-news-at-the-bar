@@ -172,3 +172,19 @@ The English channel keeps the same concept (news retold as a story told at a bar
 5. **Numbers and units.** $ first, "$80M", "$200,000" in headlines; dates as "December 4"; US-neutral spelling. Quotes are kept in original English wording exactly as the source has them.
 6. **Anti-repeat (same rules as section 11).** Subheading forms rotate (noun label, reader question, time/place, number, contrast); no two consecutive posts share a subheading form, ending type or skeleton. Banned crutches: "Here's the thing", "Let that sink in", "Buckle up", "Spoiler:", "And that's not all", "Sound familiar?", "In a world where", "The best part?", "plot twist" (more than once per 10 posts), "To be fair" (max once per post, not in neighboring posts). Log used subheadings, first/last lines and emoji in `used-phrases-en.json` and feed the last 15 posts back into the prompt.
 7. **Checklist.** Could it be read aloud as a hook? Is every number from the source? Does it read like it was written in English first, or like a Russian post in English clothing?
+
+8. **Irony, same job as section 13.** The hook is already a contradiction in the facts, not a topic line. After a fact, one deadpan aside — never a recap or a "here's why it matters" paragraph. Subheadings are punches or ironic labels, not "What you need to know" / "The numbers". Use the subject's own words (a quote, a self-reported figure, an official ranking) against them when the source supports it. If you could run the post as a press summary with a joke stapled on, rewrite. Understatement still beats a wink you explain.
+
+
+## 13. Ирония (обязательно, иначе пост слишком «прямой»)
+
+Ирония референса (t.me/secreetroommedia) — не подкол ради подкола и не мораль в конце. Это взгляд: автор как будто сидит рядом и замечает, где официальная версия расходится с тем, что только что произошло. Читатель должен сам увидеть несостыковку, ему не объясняют «почему это смешно».
+
+1. **Крючок уже содержит противоречие.** Не «компания привлекла $50 млн» и не «лаборатория устроила бенчмарк». А столкновение двух фактов: победил тот, кто ничего не продал; они отказались, а потом сами повели раунд и назвали это ошибкой; «органика», за которую выставили счёт. Крючок можно слегка пережать, но дальше его надо оправдать фактами, не выдумкой.
+2. **Факт, потом короткая сухая реплика — и всё.** После цифры или цитаты одна фраза-взгляд («золото у того, кто почти не вставал из-за стола»), не абзац с выводами и не «вот почему это важно». Запрещено дописывать новость как дайджест с шуткой в конце: если убрать последний абзац и останется пресс-релиз — пост не годится.
+3. **Подзаголовок — панч, не пункт оглавления.** Плохо: «Так кто победил?», «Откуда цифры», «Что нужно знать». Хорошо: ярлык-насмешка, короткая реплика, контраст «официальная версия / как вышло». Формулы из раздела 11 и живых примеров не копировать.
+4. **Официальные слова героев — материал для иронии, не для пересказа.** Цитату или самооценку компании («самая выгодная стратегия», «a mistake that I got to correct», цифра «1 из 10 000» без проверки) ставь так, чтобы она работала против говорящего. Кавычки-ёлочки — на чужую роль и на сомнительный ярлык, не на каждое слово.
+5. **Отношение снисходительное, без злобы и без лекции.** Можно подмигнуть, что история слишком удобная или цифра ничем не подтверждена. Нельзя приписывать мотивы, которых нет в источнике, и нельзя заканчивать «таким образом» / «урок такой».
+6. **Концовка закрывает иронию, а не резюмирует факты.** Сухая деталь, которая переворачивает картину; короткий удар; обрыв. Не повторяй в конце то, что уже сказано в заголовке, и не ставь мораль.
+
+Это не отменяет разделы 1–8 и 11: разговорность по-прежнему приправа (не больше одной-двух связок на пост), факты только из источника.

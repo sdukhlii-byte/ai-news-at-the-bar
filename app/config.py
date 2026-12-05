@@ -39,7 +39,7 @@ CHANNELS = {
         "handle": "@ii_novosti_u_stoiki",
         "times": os.environ.get("POST_TIMES_RU", "11:00,19:00"),
         "per_day": int(os.environ.get("POSTS_PER_DAY_RU", "2")),
-        "style_sections": ["1", "2", "3", "4", "5", "6", "7", "8", "10", "11"],
+        "style_sections": ["1", "2", "3", "4", "5", "6", "7", "8", "10", "11", "13"],
         "phrases_file": "used-phrases-ru.json",
     },
     "en": {
@@ -47,7 +47,7 @@ CHANNELS = {
         "handle": "@ai_news_at_the_bar",
         "times": os.environ.get("POST_TIMES_EN", "11:00,19:00"),
         "per_day": int(os.environ.get("POSTS_PER_DAY_EN", "2")),
-        "style_sections": ["12"],
+        "style_sections": ["12", "13"],
         "phrases_file": "used-phrases-en.json",
     },
 }

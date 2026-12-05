@@ -11,9 +11,13 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         if self.path == "/health":
+            st = state.load()
+            used = {k: len(v) for k, v in (st.get("used_items") or {}).items()}
             body = json.dumps({"ok": True, "posting_enabled": config.POSTING_ENABLED, "tz": config.TZ,
                                "now": datetime.now(TZ).isoformat(timespec="seconds"), "last_tick": LAST["tick"],
                                "last_error": LAST["last_error"],
+                               "seed_journaled": state.seed_journaled(),
+                               "used_items": used,
                                "schedule": {k: [t.strftime("%H:%M") for t in config.slots_for(k)] for k in config.CHANNELS}}).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(body)
         elif self.path.startswith("/covers/") and self.path.endswith(".png") and "/" not in self.path[8:] and ".." not in self.path:

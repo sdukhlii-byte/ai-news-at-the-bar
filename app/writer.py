@@ -31,7 +31,11 @@ def _prompt(lang, item, fmt, used, feedback):
               "Follow the style guide strictly. NEVER invent facts, numbers, names, quotes or motives: use only the SOURCE. "
               "Attribute doubtful claims ('per the founder', 'со слов'). No hashtags, no calls to subscribe, no gambling promotion. "
               "Do not draw or describe real people on the cover. "
-              "Tone: hint, don't explain. Never spell out the joke, never moralize, leave the last beat to the reader. "
+              "Tone: hint, don't explain. Irony is the voice, not a garnish: the hook must already be a contradiction in the facts "
+              "(official winner vs who actually sold; they passed, then led the round; a self-reported number nobody checked). "
+              "After a fact, one short deadpan aside — never a recap, never 'here's why it matters', never a press summary with a joke stapled on. "
+              "Subheadings are punches or ironic labels, not table-of-contents lines. Use the subject's own words against them when the source supports it. "
+              "Never spell out the joke, never moralize, leave the last beat to the reader. If the draft could run without the irony, rewrite. "
               "Naturally work in the topic keywords (AI / ИИ, нейросети, ChatGPT, OpenAI etc. when the news is about them) without keyword stuffing. "
               + ("Write ENTIRELY in Russian: translate every English phrase and number label (e.g. 'average profit' -> 'средняя прибыль', 'hours' -> 'часов'); keep only proper names, product names and quoted titles in Latin. A quote block must be translated too. " if lang == "ru" else
                  "Write entirely in English; quote the source's original English wording exactly. ") +
