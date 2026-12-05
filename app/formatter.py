@@ -49,6 +49,10 @@ def validate(lang, markup, html_text, fmt, used, banned, max_subheads=3):
     low = markup.lower()
     for ph in banned:
         if ph.lower() in low: errs.append(f"banned phrase: {ph}")
+    if lang == "ru":
+        plain = re.sub(r"<[^>]+>", " ", html_text)
+        runs = re.findall(r"\b[A-Za-z][A-Za-z'-]+(?:\s+[a-z][A-Za-z'-]+){1,}", plain)   # 'average profit', 'total revenue'
+        if runs: errs.append("untranslated English phrases: " + "; ".join(runs[:4]))
     # anti-repeat vs the last 15 journal entries
     recent = used[-15:]
     last_line = [l for l in markup.strip().split("\n") if l.strip()][-1]

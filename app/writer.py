@@ -30,7 +30,12 @@ def _prompt(lang, item, fmt, used, feedback):
     system = (f"You write posts for a Telegram channel ({ch['handle']}) that retells AI news as bar-counter tales, in {lang_name}.\n"
               "Follow the style guide strictly. NEVER invent facts, numbers, names, quotes or motives: use only the SOURCE. "
               "Attribute doubtful claims ('per the founder', 'со слов'). No hashtags, no calls to subscribe, no gambling promotion. "
-              "Do not draw or describe real people on the cover.\n\n=== STYLE GUIDE ===\n" + _style(lang) + "\n\n" + SCHEMA)
+              "Do not draw or describe real people on the cover. "
+              "Tone: hint, don't explain. Never spell out the joke, never moralize, leave the last beat to the reader. "
+              "Naturally work in the topic keywords (AI / ИИ, нейросети, ChatGPT, OpenAI etc. when the news is about them) without keyword stuffing. "
+              + ("Write ENTIRELY in Russian: translate every English phrase and number label (e.g. 'average profit' -> 'средняя прибыль', 'hours' -> 'часов'); keep only proper names, product names and quoted titles in Latin. A quote block must be translated too. " if lang == "ru" else
+                 "Write entirely in English; quote the source's original English wording exactly. ") +
+              "\n\n=== STYLE GUIDE ===\n" + _style(lang) + "\n\n" + SCHEMA)
     recent = state.phrases(lang)["used"][-15:]
     src = "\n\n".join(f"[{u}]\n{t}" for u, t in item.get("source_texts", []) if t)
     user = (f"{target}\n\nDIGEST ITEM TITLE: {item['title']}\nDIGEST SUMMARY: {item['summary']}\nWHY IT MATTERS (digest): {item['why']}\n"
