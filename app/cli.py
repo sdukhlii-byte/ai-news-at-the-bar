@@ -1,6 +1,7 @@
 """python -m app.cli dry-run ru|en [item_id [photo|message]]   -> generate a full post into DATA_DIR/dryrun, send nothing
    python -m app.cli send-seed ru|en -> send the approved test post stored in seed_posts/ (needs POSTING_ENABLED=true)
-   python -m app.cli schedule        -> print today's slots"""
+   python -m app.cli schedule        -> print today's slots
+   python -m app.cli publish-now ru|en -> generate and send one post now (needs POSTING_ENABLED=true); does not consume a clock slot"""
 import json, sys, shutil
 from . import config, state, jobs, telegram
 
@@ -29,5 +30,11 @@ def main():
                     st["used_items"].setdefault(lang, {})[it["id"]] = datetime.now().isoformat(timespec="seconds")
         except Exception as e: print("could not mark digest item:", e)
         st["sent"].append({"lang": lang, "post_id": f"seed-{lang}", "message_id": res.get("message_id")}); state.save(st)
+    elif cmd == "publish-now":
+        if not config.POSTING_ENABLED: sys.exit("POSTING_ENABLED is false: refusing to send")
+        lang = sys.argv[2]
+        st = state.load()
+        meta, res = jobs.publish(lang, st)
+        print("sent", lang, "message_id", res.get("message_id"), "item", meta["item"]["url"], "post", meta["post_id"])
     else: sys.exit(__doc__)
 if __name__ == "__main__": main()

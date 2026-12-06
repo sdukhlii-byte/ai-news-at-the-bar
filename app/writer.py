@@ -52,13 +52,23 @@ def _prompt(lang, item, fmt, used, feedback):
     if feedback: user += "\nYOUR PREVIOUS DRAFT WAS REJECTED. Fix all of these and rewrite:\n- " + "\n- ".join(feedback)
     return system, user
 
-def fact_check(item, markup, facts):
+def unsupported_feedback(claim):
+    """Tell the writer to drop or rephrase one exact unsourced claim, including cover text. Does not waive the check."""
+    return (f"Remove or rephrase this unsupported claim, including if it appears in the headline or the cover text/sticker: «{claim}». "
+            "Do not replace it with another fact that is not in the SOURCE. Jokes and opinions are fine; unsourced factual assertions are not.")
+
+def fact_check(item, markup, facts=None, cover=None):
     src = (item["summary"] + "\n" + item["why"] + "\n" + "\n".join(t for _, t in item.get("source_texts", [])))[:20000]
+    cover_blob = ""
+    if cover:
+        cover_blob = (f"\n\nCOVER TEXT: {cover.get('text') or ''}\n"
+                      f"COVER STICKER: {cover.get('sticker') or ''}")
     r = llm.chat_json(config.CHECK_MODEL,
-        "You are a fact checker. For each CHECKABLE claim in the POST (numbers, amounts, dates, names, titles, quotes, who-did-what) decide whether the SOURCE supports it. "
+        "You are a fact checker. For each CHECKABLE claim in the POST and in COVER TEXT / COVER STICKER "
+        "(numbers, amounts, dates, names, titles, quotes, who-did-what, comparative factual assertions) decide whether the SOURCE supports it. "
         "Paraphrase, translation, rounding of wording, jokes, rhetorical framing, the narrator's opinion and obvious summaries are NOT claims; ignore them. "
         'Answer JSON: {"claims": [{"claim": "...", "supported": true|false, "evidence": "short quote from SOURCE or empty"}]}. supported=false only if the SOURCE contradicts it or has nothing about it.',
-        f"SOURCE:\n{src}\n\nPOST:\n{markup}")
+        f"SOURCE:\n{src}\n\nPOST:\n{markup}{cover_blob}")
     return [c["claim"] for c in r.get("claims", []) if c.get("supported") is False]
 
 def voice_check(lang, markup):
@@ -71,26 +81,68 @@ def voice_check(lang, markup):
         markup)
     return r
 
+class PostRejected(RuntimeError):
+    def __init__(self, errors, item_id=None):
+        self.errors = list(errors)
+        self.item_id = item_id
+        super().__init__("post rejected after retries: " + "; ".join(self.errors)[:400])
+
+    def is_fact_check(self):
+        return any("unsupported" in e.lower() or "Remove or rephrase this unsupported claim" in e for e in self.errors)
+
+def _only_length(errs):
+    return bool(errs) and all("too long" in e.lower() for e in errs)
+
 def write(lang, item, fmt, tries=6):
     used = state.phrases(lang)["used"]; banned = _banned(lang)
     feedback, last = [], None
+    max_subheads = 2 if lang == "en" else 3
+    tg_fmt = "photo" if fmt == "photo" else "message"
     for attempt in range(tries):
         system, user = _prompt(lang, item, fmt, used, feedback)
         spec = llm.chat_json(config.TEXT_MODEL, system, user)
         markup = spec["markup"].strip()
         h = formatter.to_tg_html(markup)
-        errs = formatter.validate(lang, markup, h, "photo" if fmt == "photo" else "message", used, banned,
-                                  max_subheads=2 if lang == "en" else 3)
+        errs = formatter.validate(lang, markup, h, tg_fmt, used, banned, max_subheads=max_subheads)
         errs += formatter.cover_errors(lang, spec.get("cover", {}), markup.strip().split("\n")[0].strip("*"))
+        vis = formatter.visible_len(h)
+        over_soft = vis > formatter.soft_limit(fmt)
+        if over_soft:
+            # Soft target is feedback to shorten, not a reason to drop the slot.
+            if vis > formatter.hard_limit(fmt) or attempt < tries - 1:
+                if not any("too long" in e.lower() for e in errs):
+                    errs = [formatter.length_feedback(fmt, vis)] + errs
         if not errs:
             v = voice_check(lang, markup)
-            if v.get("digest_like"): errs.append("voice too dry / digest-like: " + (v.get("problem") or "add the author's reaction to every paragraph"))
+            if v.get("digest_like"):
+                errs.append("voice too dry / digest-like: " + (v.get("problem") or "add the author's reaction to every paragraph"))
         if not errs:
-            bad = fact_check(item, markup, spec.get("facts", []))
-            errs = [f"unsupported by source: {b}" for b in bad]
-        if not errs: return spec, markup, h
-        feedback, last = errs, spec
-    raise RuntimeError("post rejected after retries: " + "; ".join(feedback)[:400])
+            bad = fact_check(item, markup, spec.get("facts", []), spec.get("cover"))
+            errs = [unsupported_feedback(b) for b in bad]
+        if not errs:
+            return spec, markup, h
+        last = spec
+        # Last attempt still over the Telegram hard cap: trim instead of rejecting.
+        if attempt == tries - 1 and any("too long" in e.lower() for e in errs):
+            trimmed, h2 = formatter.trim_markup(markup, formatter.hard_limit(fmt))
+            errs2 = formatter.validate(lang, trimmed, h2, tg_fmt, used, banned, max_subheads=max_subheads)
+            errs2 += formatter.cover_errors(lang, spec.get("cover", {}), trimmed.strip().split("\n")[0].strip("*"))
+            if not errs2:
+                v = voice_check(lang, trimmed)
+                if v.get("digest_like"):
+                    errs2.append("voice too dry / digest-like: " + (v.get("problem") or "add the author's reaction to every paragraph"))
+            if not errs2:
+                bad = fact_check(item, trimmed, spec.get("facts", []), spec.get("cover"))
+                errs2 = [unsupported_feedback(b) for b in bad]
+            if not errs2:
+                spec = dict(spec)
+                spec["markup"] = trimmed
+                spec["trimmed"] = True
+                return spec, trimmed, h2
+            errs = errs2
+        feedback = errs
+        last = spec
+    raise PostRejected(feedback, item.get("id"))
 
 def choose_format(st, lang):
     """Mostly long (preview-above-text) posts, some short (photo+caption). Never the same short-ratio streak of 3."""

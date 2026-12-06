@@ -41,11 +41,12 @@ def fetch_source_text(url, limit=9000):
 
 BAD_TOPICS = re.compile(r"casino|казино|betting|ставк[аи]|гэмблинг|gambl|sweepstake|порн|nsfw", re.I)
 
-def pick(used_ids, avoid_ids=()):
-    """Newest item not used by this channel, preferring ones the sibling channel hasn't used. Skips off-limits topics."""
+def pick(used_ids, avoid_ids=(), skip_ids=()):
+    """Newest item not used by this channel, preferring ones the sibling channel hasn't used. Skips off-limits topics and skip_ids (e.g. items that failed fact-check this slot)."""
+    used_ids, avoid_ids, skip_ids = set(used_ids or []), set(avoid_ids or []), set(skip_ids or [])
     items = list_items()
-    ordered = [i for i in items if i["id"] not in used_ids and i["id"] not in avoid_ids] + \
-              [i for i in items if i["id"] not in used_ids and i["id"] in avoid_ids]
+    ordered = [i for i in items if i["id"] not in used_ids and i["id"] not in skip_ids and i["id"] not in avoid_ids] + \
+              [i for i in items if i["id"] not in used_ids and i["id"] not in skip_ids and i["id"] in avoid_ids]
     for it in ordered:
         item = load_item(it)
         if BAD_TOPICS.search(item["title"] + " " + item["summary"]): continue

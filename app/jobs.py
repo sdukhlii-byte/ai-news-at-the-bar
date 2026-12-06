@@ -3,30 +3,54 @@ import json, time, uuid
 from datetime import datetime
 from . import config, state, digest, writer, images, formatter, telegram
 
-def build(lang, st, force_item=None, force_fmt=None):
-    """Pick news -> write -> cover -> payload. Sends nothing, mutates nothing except covers on disk."""
+MAX_ITEM_FALLBACKS = 3
+
+def build(lang, st, force_item=None, force_fmt=None, allow_fallback=True):
+    """Pick news -> write -> cover -> payload. Sends nothing, mutates nothing except covers on disk.
+
+    If writing one digest item is rejected (fact-check or other retries exhausted), try the next
+    unused item instead of failing the slot, unless force_item is set.
+    """
     used_here = set(st["used_items"].get(lang, {}))
     other = set().union(*[set(v) for k, v in st["used_items"].items() if k != lang]) if st["used_items"] else set()
-    item = digest.pick_by_id(force_item) if force_item else digest.pick(used_here, other)
-    if not item: raise RuntimeError("no unused digest items")
     fmt = force_fmt or writer.choose_format(st, lang)
-    spec, markup, html_text = writer.write(lang, item, fmt)
-    post_id = f"{lang}-{datetime.now():%Y%m%d-%H%M}-{uuid.uuid4().hex[:4]}"
-    cover_path, img_prompt = images.make_cover(lang, spec["cover"], st, post_id)
-    chat = config.CHANNELS[lang]["chat_id"]
-    if fmt == "photo":
-        payload = {"method": "sendPhoto", "photo_path": str(cover_path),
-                   "params": {"chat_id": chat, "caption": html_text, "parse_mode": "HTML"}}
-    else:
-        if not config.PUBLIC_BASE_URL: raise RuntimeError("PUBLIC_BASE_URL is required for link-preview covers")
-        payload = {"method": "sendMessage",
-                   "params": {"chat_id": chat, "text": html_text, "parse_mode": "HTML",
-                              "link_preview_options": {"is_disabled": False, "url": f"{config.PUBLIC_BASE_URL}/covers/{post_id}.png",
-                                                        "prefer_large_media": True, "show_above_text": True}}}
-    meta = {"post_id": post_id, "lang": lang, "item": {k: item[k] for k in ("id", "url", "title", "sources")},
-            "fmt": fmt, "markup": markup, "skeleton": spec.get("skeleton", ""), "image_prompt": img_prompt,
-            "visible_chars": formatter.visible_len(html_text)}
-    return payload, meta, spec
+    skip, errors = set(), []
+    attempts = 1 if (force_item or not allow_fallback) else MAX_ITEM_FALLBACKS
+    item = None
+    for i in range(attempts):
+        item = digest.pick_by_id(force_item) if force_item else digest.pick(used_here, other, skip_ids=skip)
+        if not item:
+            break
+        try:
+            spec, markup, html_text = writer.write(lang, item, fmt)
+            post_id = f"{lang}-{datetime.now():%Y%m%d-%H%M}-{uuid.uuid4().hex[:4]}"
+            cover_path, img_prompt = images.make_cover(lang, spec["cover"], st, post_id)
+            chat = config.CHANNELS[lang]["chat_id"]
+            if fmt == "photo":
+                payload = {"method": "sendPhoto", "photo_path": str(cover_path),
+                           "params": {"chat_id": chat, "caption": html_text, "parse_mode": "HTML"}}
+            else:
+                if not config.PUBLIC_BASE_URL: raise RuntimeError("PUBLIC_BASE_URL is required for link-preview covers")
+                payload = {"method": "sendMessage",
+                           "params": {"chat_id": chat, "text": html_text, "parse_mode": "HTML",
+                                      "link_preview_options": {"is_disabled": False, "url": f"{config.PUBLIC_BASE_URL}/covers/{post_id}.png",
+                                                                "prefer_large_media": True, "show_above_text": True}}}
+            meta = {"post_id": post_id, "lang": lang, "item": {k: item[k] for k in ("id", "url", "title", "sources")},
+                    "fmt": fmt, "markup": markup, "skeleton": spec.get("skeleton", ""), "image_prompt": img_prompt,
+                    "visible_chars": formatter.visible_len(html_text)}
+            return payload, meta, spec
+        except Exception as e:
+            errors.append(f"{item.get('id')}: {e}")
+            skip.add(item["id"])
+            print(f"[build] {lang} item {item.get('id')} failed ({e}); "
+                  + ("trying next digest item" if i < attempts - 1 and not force_item else "no more fallbacks"),
+                  flush=True)
+            if force_item:
+                break
+            continue
+    if errors:
+        raise RuntimeError("all digest items failed: " + " | ".join(errors)[:500])
+    raise RuntimeError("no unused digest items")
 
 def publish(lang, st):
     payload, meta, spec = build(lang, st)
@@ -42,7 +66,7 @@ def publish(lang, st):
 def dry_run(lang, force_item=None, force_fmt=None):
     """Full generation, nothing sent, nothing recorded. Output in DATA_DIR/dryrun/<post_id>/."""
     st = state.load()
-    payload, meta, spec = build(lang, st, force_item, force_fmt)
+    payload, meta, spec = build(lang, st, force_item, force_fmt, allow_fallback=not force_item)
     d = config.DATA_DIR / "dryrun" / meta["post_id"]; d.mkdir(parents=True, exist_ok=True)
     (d / "payload.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     (d / "spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
