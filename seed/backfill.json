@@ -1,0 +1,36 @@
+{
+ "entries": [
+  {
+   "lang": "ru",
+   "item_id": "5c97259d-5e0e-4a70-8422-4a51b0323a6b",
+   "title": "Postiz дошёл до $6M ARR — главный канал роста оказался не в соцсетях, а в каталогах приложений внутри ChatGPT, Perplexity и Grok",
+   "planned_at": "2026-12-10T13:00:00+01:00",
+   "note": "missed RU slot 2026-12-09 11:00",
+   "owed_slot": "2026-12-09 11:00 ru"
+  },
+  {
+   "lang": "en",
+   "item_id": "ed3adabf-9942-4233-a71c-c004f8083a34",
+   "title": "AI agents started buying for people: Stripe Link agent spend up 115x since September",
+   "planned_at": "2026-12-10T14:00:00+01:00",
+   "note": "missed EN slot 2026-12-07 19:00",
+   "owed_slot": "2026-12-07 19:00 en"
+  },
+  {
+   "lang": "ru",
+   "item_id": "5029cb05-f0fe-4336-8acc-01506ddcb5b2",
+   "title": "Google Antigravity — 5 млн пользователей в неделю, сброс лимитов Gemini и облачные агенты",
+   "planned_at": "2026-12-10T16:00:00+01:00",
+   "note": "missed RU slot 2026-12-09 19:00",
+   "owed_slot": "2026-12-09 19:00 ru"
+  },
+  {
+   "lang": "en",
+   "item_id": "5029cb05-f0fe-4336-8acc-01506ddcb5b2",
+   "title": "Google Antigravity: 5M weekly users, Gemini limit resets and cloud agents",
+   "planned_at": "2026-12-10T16:30:00+01:00",
+   "note": "missed EN slot 2026-12-09 19:00",
+   "owed_slot": "2026-12-09 19:00 en"
+  }
+ ]
+}

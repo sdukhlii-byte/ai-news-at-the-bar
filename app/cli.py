@@ -36,5 +36,13 @@ def main():
         st = state.load()
         meta, res = jobs.publish(lang, st)
         print("sent", lang, "message_id", res.get("message_id"), "item", meta["item"]["url"], "post", meta["post_id"])
+    elif cmd == "backfill-list":
+        from . import backfill
+        for e in backfill.summary(): print(json.dumps(e, ensure_ascii=False))
+    elif cmd == "backfill-add":
+        from . import backfill
+        lang, item, when = sys.argv[2], sys.argv[3], sys.argv[4]
+        note = sys.argv[5] if len(sys.argv) > 5 else ""
+        print("added" if backfill.add(lang, "" if item == "-" else item, "", when, note) else "already in queue")
     else: sys.exit(__doc__)
 if __name__ == "__main__": main()

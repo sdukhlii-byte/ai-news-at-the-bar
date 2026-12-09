@@ -47,3 +47,12 @@ Only Railway/Fly/VPS give a stable public URL for covers; the link-preview forma
 
 ## Costs per post (estimate)
 Image medium ≈ $0.05, text + checks a few cents. 4 posts/day ≈ $0.3-0.5/day.
+
+## Backfill queue (missed slots)
+`backfill.json` on the volume. Seed entries: `seed/backfill.json` (merged once at startup).
+- Extra posts only 10:00-22:00 Madrid, at least 90 min from any other post in the same channel and from the regular 11:00/19:00 slots.
+- A regular slot that ends its grace window without a post is registered as an owed backfill entry (item = next unused digest item at send time). If that slot is sent later, the owed entry is dropped.
+- OpenAI quota / 429 errors are transient: they don't burn slot attempts, and a backfill entry is postponed 30 min.
+- New digest items that appear after the baseline snapshot (for example catch-up issue No.4) are auto-queued for both channels at the next free daytime time.
+- `/health` shows `slots` and `backfill`.
+- CLI: `python -m app.cli backfill-list`, `python -m app.cli backfill-add <ru|en> <item_id|-> <ISO time> [note]`.

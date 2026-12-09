@@ -1,7 +1,10 @@
 """One post, end to end."""
 import json, time, uuid
 from datetime import datetime
-from . import config, state, digest, writer, images, formatter, telegram
+from . import config, state, digest, writer, images, formatter, telegram, backfill
+
+class TransientError(RuntimeError):
+    """Temporary external failure (OpenAI quota/5xx/network). The slot should be retried later, not consumed."""
 
 MAX_ITEM_FALLBACKS = 3
 
@@ -40,6 +43,10 @@ def build(lang, st, force_item=None, force_fmt=None, allow_fallback=True):
                     "visible_chars": formatter.visible_len(html_text)}
             return payload, meta, spec
         except Exception as e:
+            if backfill.is_quota_error(e):
+                # Account-level failure (no credits / rate limit): trying other items is pointless
+                # and must not be reported as "items rejected". Bubble up as transient.
+                raise TransientError(str(e)) from e
             errors.append(f"{item.get('id')}: {e}")
             skip.add(item["id"])
             print(f"[build] {lang} item {item.get('id')} failed ({e}); "
@@ -72,3 +79,15 @@ def dry_run(lang, force_item=None, force_fmt=None):
     (d / "spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
     (d / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     return d, meta
+
+def publish_item(lang, st, item_id=None):
+    """Generate and send one digest item (specific id, or the normal next-unused pick). Records it as used."""
+    payload, meta, spec = build(lang, st, force_item=item_id or None, allow_fallback=not item_id)
+    res = telegram.send(payload)
+    st["used_items"].setdefault(lang, {})[meta["item"]["id"]] = datetime.now().isoformat(timespec="seconds")
+    st["fmt"].setdefault(lang, []).append(meta["fmt"])
+    st["sent"].append({"lang": lang, "post_id": meta["post_id"], "message_id": res.get("message_id"), "item": meta["item"]["url"],
+                       "at": datetime.now().isoformat(timespec="seconds"), "kind": "backfill"})
+    state.add_phrase_entry(lang, formatter.journal_entry(meta["post_id"], meta["markup"], spec))
+    state.save(st)
+    return meta, res

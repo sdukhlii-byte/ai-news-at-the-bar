@@ -1,13 +1,14 @@
 """Scheduler + tiny HTTP server (/health, /covers/*). POSTING_ENABLED=false => nothing is generated or sent."""
 import http.server, json, threading, time, traceback, zoneinfo
 from datetime import datetime, timedelta, time as dtime
-from . import config, state, jobs
+from . import config, state, jobs, backfill, digest
 
 TZ = zoneinfo.ZoneInfo(config.TZ)
 LAST = {"tick": None, "last_error": None}
 
 MAX_SLOT_ATTEMPTS = 3
 RETRY_GAP = timedelta(minutes=2)
+TRANSIENT_RETRY = timedelta(minutes=20)
 CATCHUP_UNTIL = dtime(17, 0)
 STARTED_STALE = timedelta(minutes=15)
 
@@ -22,7 +23,10 @@ class H(http.server.BaseHTTPRequestHandler):
                                "last_error": LAST["last_error"],
                                "seed_journaled": state.seed_journaled(),
                                "used_items": used,
-                               "schedule": {k: [t.strftime("%H:%M") for t in config.slots_for(k)] for k in config.CHANNELS}}).encode()
+                               "schedule": {k: [t.strftime("%H:%M") for t in config.slots_for(k)] for k in config.CHANNELS},
+                               "slots": {k: (v if isinstance(v, str) else {kk: v.get(kk) for kk in ("status", "attempts", "message_id", "error") if v.get(kk) is not None})
+                                         for k, v in sorted((st.get("slots") or {}).items())[-16:]},
+                               "backfill": backfill.summary()}).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(body)
         elif self.path.startswith("/covers/") and self.path.endswith(".png") and "/" not in self.path[8:] and ".." not in self.path:
             f = config.DATA_DIR / "covers" / self.path[8:]
@@ -134,6 +138,15 @@ def _run_slot(st, lang, key, now, *, catchup=False):
         return True
     except Exception as e:
         err = f"{key}: {e}"[:400]
+        if isinstance(e, jobs.TransientError) or backfill.is_quota_error(e):
+            # External outage (e.g. OpenAI credits exhausted): do not burn attempts, retry later.
+            st["slots"][key] = {"status": "retry", "attempts": attempts - 1, "error": err, "transient": True,
+                                "at": datetime.now(TZ).isoformat(timespec="seconds"),
+                                "next_try": (datetime.now(TZ) + TRANSIENT_RETRY).isoformat(timespec="seconds"),
+                                "catchup_attempted": bool(rec.get("catchup_attempted"))}
+            LAST["last_error"] = err
+            print(f"[slot] {key} TRANSIENT (will retry): {str(e)[:200]}", flush=True)
+            return False
         status = "failed" if (attempts >= MAX_SLOT_ATTEMPTS or catchup) else "retry"
         nxt = (datetime.now(TZ) + RETRY_GAP).isoformat(timespec="seconds")
         st["slots"][key] = {"status": status, "attempts": attempts, "error": err,
@@ -178,10 +191,24 @@ def tick():
             continue
         _run_slot(st, lang, key, now, catchup=False)
         st = state.load()
+    if config.POSTING_ENABLED:
+        try:
+            st = state.load()
+            backfill.scan_new_digest_items(st, TZ, now)
+            backfill.register_owed_slots(st, TZ, now)
+            backfill.reconcile_owed(st)
+            backfill.process(st, TZ, now, jobs.publish_item)
+        except Exception as e:
+            LAST["last_error"] = f"backfill: {e}"[:400]; print("backfill error:", e, flush=True)
     LAST["tick"] = now.isoformat(timespec="seconds")
 
 def main():
     state.init()
+    try:
+        n = backfill.seed_from_file()
+        if n: print(f"backfill: seeded {n} entries", flush=True)
+    except Exception as e:
+        print("backfill seed failed:", e, flush=True)
     threading.Thread(target=serve, daemon=True).start()
     print(f"started tz={config.TZ} posting_enabled={config.POSTING_ENABLED} schedule=" +
           json.dumps({k: [t.strftime('%H:%M') for t in config.slots_for(k)] for k in config.CHANNELS}), flush=True)
