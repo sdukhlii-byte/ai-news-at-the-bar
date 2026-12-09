@@ -120,8 +120,13 @@ def import_sent(sent_path, hot_path):
     return q("SELECT COUNT(*) FROM items")[0][0] - n0
 
 def seed_if_empty():
-    if kv_get("seeded"): return False
+    """First start: seed everything. Later starts: re-merge seed/*.json (idempotent), so refreshed copies of
+    Добби's sent.json / hot-sent.json committed at cutover are picked up by a plain redeploy."""
     d = config.ROOT / "seed"
+    if kv_get("seeded"):
+        n = import_sent(d / "sent.json", d / "hot-sent.json")
+        if n: print(f"[db] merged {n} new urls from seed files")
+        return False
     import_sent(d / "sent.json", d / "hot-sent.json")
     extra = d / "issue4-urls.json"   # issue №4 (2026-12-07) is published by Добби; never repeat its items
     if extra.exists():
