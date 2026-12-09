@@ -1,0 +1,458 @@
+{
+ "items": [
+  {
+   "date": "2026-12-04",
+   "type": "Сигнал тренда",
+   "title": "ИИ-лаборатории нашли дыру в криптографии интернета — NSA и 8 гигантов призвали срочно мигрировать",
+   "urls": [
+    "https://words.filippo.io/nsa-advisory/",
+    "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+    "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+    "https://x.com/eastdakota/status/2128329678633287903",
+    "https://x.com/eastdakota/status/2128381823898337691",
+    "https://x.com/eastdakota/status/2128489246545867062",
+    "https://x.com/AnthropicAI/status/2128328091781226844",
+    "https://x.com/rasbt/status/2128484118480495078"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "type": "Статья/релиз",
+   "title": "Chrome с 15 марта 2027 перестанет доверять сертификатам на P-256",
+   "urls": [
+    "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "type": "Сигнал тренда",
+   "title": "неделя открытых моделей — Qwen4-35B-A3B запускается на одной игровой видеокарте",
+   "urls": [
+    "https://huggingface.co/blog/qwen4",
+    "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
+    "https://x.com/Alibaba_Qwen/status/2128672205282435077",
+    "https://x.com/UnslothAI/status/2128672937003917660",
+    "https://x.com/ggerganov/status/2128731264601747584",
+    "https://x.com/natolambert/status/2128133023946113459"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "type": "Деньги/кейс",
+   "title": "боты-«коллеги» подняли Cognition до $78 млрд, Baseten — до $30 млрд в один день",
+   "urls": [
+    "https://latent.space/p/ainews-bots-drive-cognition-to-78b-baseten-at-30b-bots-are-hot/",
+    "https://cognition.com/blog/cognition-at-78b",
+    "https://www.baseten.co/blog/announcing-our-series-g/",
+    "https://futurism.com/artificial-intelligence/openai-financial-trouble"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "type": "Product Hunt",
+   "title": "продукт дня — ИИ-агент, который сам ведёт инфлюенс-кампании",
+   "urls": [
+    "https://www.producthunt.com/products/hicreator",
+    "https://www.producthunt.com/leaderboard/daily/2026/12/3",
+    "https://www.producthunt.com/leaderboard/weekly/2026/48"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "type": "Статья",
+   "title": "«Горький урок съел твою ИИ-фабрику» — почему сложные пайплайны устаревают с каждой новой моделью",
+   "urls": [
+    "https://zmievsa.org/posts/the-bitter-lesson-ate-your-ai-factory/",
+    "https://news.ycombinator.com/item?id=50727922"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "type": "Деньги/кейс",
+   "title": "экс-инженер Apple за 5 месяцев в одиночку собрал продукт на 300 тыс. строк кода",
+   "urls": [
+    "https://drawsolve.com/blog/building-with-ai",
+    "https://news.ycombinator.com/item?id=50754860"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "type": "Статья/релиз",
+   "title": "FLUX 3.1 — генерация и точное редактирование картинок за 3 секунды по $0.015",
+   "urls": [
+    "https://bfl.ai/blog/flux-3-1"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "type": "Видео/подкаст",
+   "title": "Interconnects #21 — Amazon Ergo, разрыв США–Китай в открытых моделях и прогнозы на 2027",
+   "urls": [
+    "https://www.interconnects.ai/p/podcast-21-amazons-ergo-open-model",
+    "https://x.com/natolambert/status/2128217754612224061"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "type": "Деньги/кейс",
+   "title": "15 ИИ-бизнесов получили по $1000 и 77 часов — ни один не заработал, но Claude Fable 5.2 продал больше всех",
+   "urls": [
+    "https://andonlabs.com/evals/mmm-bench"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "type": "Видео/подкаст",
+   "title": "Ode — сервисная компания Anthropic на $1,5 млрд: команды по 4 человека, цена за результат и «модель — это платформа»",
+   "urls": [
+    "https://latent.space/p/inside-ode-with-anthropic-s-1-5b-ai-services-bet-eddie-siegel-hugh-wimberly/"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "type": "Деньги/кейс",
+   "title": "Pangram получил $50 млн от a16z за «детектор ИИ-текста», а корейский ИИ-агент поддержки Channel Talk дошёл до $38 млн годовой выручки",
+   "urls": [
+    "https://thenextweb.com/news/pangram-50m-series-a-a16z-ai-detection",
+    "https://www.businesswire.com/news/home/20261203980692/en/Pangram-Raises-%2450-Million-Series-A-Led-by-Andreessen-Horowitz",
+    "https://dailyaibrief.com/news/channel-corporation-raises-23-million-channel-talk-VCvLcoRd",
+    "https://en.sedaily.com/business/2026/12/03/channel-corp-raises-30-billion-won-to-expand-global-business"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "type": "Product Hunt",
+   "title": "№1 дня — SoduWork, открытая рабочая среда, где ИИ-агенты делают задачи, а человек только подписывает результат",
+   "urls": [
+    "https://www.producthunt.com/products/soduwork",
+    "https://www.producthunt.com/leaderboard/daily/2026/12/4"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "type": "Product Hunt",
+   "title": "Propello — делает из подписки Claude/Codex за $20 «конструктор приложений типа Lovable» за $8 в месяц за приложение",
+   "urls": [
+    "https://www.producthunt.com/products/propello-2",
+    "https://github.com/propelloapp/tanstack-app"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "type": "Статья/релиз",
+   "title": "ИИ-«дот» от OpenAI теперь у всех Plus-подписчиков — и один из них самостоятельно улучшил математический рекорд",
+   "urls": [
+    "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/",
+    "https://echo.ls/dots-cwc/",
+    "https://openai.com/index/the-demand-for-frontier-intelligence/"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "type": "Статья/релиз",
+   "title": "Microsoft MAI Transcribe 2.5 — распознавание речи в 65 языках за $0,10 в час аудио, час расшифровывается менее чем за 6 секунд",
+   "urls": [
+    "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/mai-transcribe-2-5-1-on-multilingual-accuracy-and-speed-at-0-10-per-hour-of-audi/4578746",
+    "https://www.producthunt.com/products/mai-image-2-3"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "type": "Видео/подкаст",
+   "title": "Artificial Analysis v5 — как перестроили главный рейтинг моделей, и Tokedex: открытый роутер, который сам выбирает самую дешёвую достаточно умную модель",
+   "urls": [
+    "https://latent.space/p/inside_artificial_analysis_v5_how_the_ai_leaderboard_got_rebuilt/",
+    "https://tokedex.artificialanalysis.ai/gateway/router",
+    "https://artificialanalysis.ai/models/minimax-m4"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "type": "Сигнал тренда",
+   "title": "«бот-коллега» в Slack — команды дают каждому по боту, а агенты начинают передавать работу друг другу",
+   "urls": [
+    "https://latent.space/p/deep_dive_on_grok_bot_1_0_lauren_tan_matt_palmer_spacexsi/",
+    "https://x.com/swyx/status/2128724609763877013",
+    "https://x.com/addyosmani/status/2128704794244382831"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "type": "Статья/релиз",
+   "title": "«Франшизный игрок» — почему Anthropic, OpenAI и Google выдвигают вперёд инженеров как лицо продукта",
+   "urls": [
+    "https://www.dbreunig.com/2026/12/02/silicon-valley-embraces-the-franchise-player.html"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "type": "Деньги/кейс",
+   "title": "Postiz дошёл до $6M ARR — главный канал роста оказался не в соцсетях, а в каталогах приложений внутри ChatGPT, Perplexity и Grok",
+   "urls": [
+    "https://www.indiehackers.com/post/case-studies/a-founder-says-listings-inside-ai-apps-like-chatgpt-helped-him-reach-6m-arr-r3SJ1utbhpCJ1ac3ab1M",
+    "https://www.indiehackers.com/post/numbers/the-money-sheet-a-social-media-scheduler-passes-6m-arr-and-more-UemAXa3stY4tPCaSFGsK"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "type": "Деньги/кейс",
+   "title": "Платное сообщество с одним платежом — около $400 тыс. за год и ~1500 участников у Tinkerer Club (Kitze)",
+   "urls": [
+    "https://www.indiehackers.com/post/numbers/a-developer-says-his-pay-once-community-is-nearing-400k-in-revenue-uHLysSbNEC9OSwQurDnc"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "type": "Деньги/кейс",
+   "title": "Соло-продукты за $39–99 разовым платежом — лидер хакатона Marc Lou собрал $45 тыс. за ~месяц, а услуга SEO вышла на $1M ARR за 66 дней после одного поста в X",
+   "urls": [
+    "https://www.indiehackers.com/post/numbers/marc-lous-hackathon-leader-grew-a-9-550-revenue-lead-to-about-16-000-88AL6sGwwNgvYzntoefL",
+    "https://www.indiehackers.com/post/numbers/the-money-sheet-a-social-media-scheduler-passes-6m-arr-and-more-UemAXa3stY4tPCaSFGsK"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "type": "Сигнал тренда",
+   "title": "«память» агента — это просто журнал и SQL. Сложные системы памяти проигрывают, когда модель сама ищет в своих логах",
+   "urls": [
+    "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory",
+    "https://x.com/hwchase17/status/2129260263098679585",
+    "https://x.com/steipete/status/2129344796506657146",
+    "https://simonwillison.net/"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "type": "Деньги/кейс",
+   "title": "ИИ-агенты начали массово покупать за людей — на Stripe Link траты агентов выросли в 115 раз с сентября, Black Friday дал +95%",
+   "urls": [
+    "https://x.com/a16z/status/2129275366120497645",
+    "https://x.com/a16z/status/2129319154419421247",
+    "https://news.sulat.com/2026/12/06/agent-spend-black-friday/"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "type": "Product Hunt",
+   "title": "Топ недели — Episode (лендинги + реклама + A/B-тест из Claude Design или Figma), Wellows 2.0 (как оставаться в цитатах ChatGPT) и «софтверная фабрика» Obvious",
+   "urls": [
+    "https://www.producthunt.com/products/episode-2",
+    "https://www.producthunt.com/products/wellows-3",
+    "https://www.producthunt.com/leaderboard/weekly/2026/49"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "type": "Сигнал тренда",
+   "title": "Higgsfield покупает рост через конкурсы — $1M призов за 3000+ ИИ-фильмов, новый хакатон на $500 тыс. за 48 часов и кэшбэк до 100% на Seedance 2.5",
+   "urls": [
+    "https://higgsfield.ai/contests/talent-contest?tab=winners",
+    "https://kineograph.us/higgsfield-talent-contest-winners/",
+    "https://x.com/higgsfield_ai/status/2129319978109374855",
+    "https://x.com/higgsfield_ai/status/2128999630969213057"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "type": "Статья/релиз",
+   "title": "Google Antigravity — 5 млн пользователей в неделю, сброс лимитов Gemini и облачные агенты с «роем», расписанием и браузером",
+   "urls": [
+    "https://9to5google.com/2026/12/05/google-antigravity-5-million-users/"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "type": "Деньги/кейс",
+   "title": "«ИИ-фильм на Рождество» за $43–65 и ~610 объявлений в Meta — лидер хакатона Marc Lou дошёл до $114 тыс. за три недели, а конкурент с той же идеей по $9 вернул $16",
+   "urls": [
+    "https://www.indiehackers.com/post/case-studies/a-rival-entrant-says-the-100k-hackathon-leader-sells-ai-christmas-movies-KTU8EXa7jXx2EVCTXUHu"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "type": "Деньги/кейс",
+   "title": "CreativeClaw — один основатель, без рекламы и инвестиций: $199 тыс. за 30 дней на продаже кредитов для генерации креативов прямо внутри Claude и ChatGPT",
+   "urls": [
+    "https://trustmrr.com/startup/creativeclaw",
+    "https://indiebrief.dev/news/creativeclaw-1-founder-0-ads-100k-mo-from-one-ai-media-mcp-89c79a69"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "type": "Сигнал тренда",
+   "title": "Nano Banana 3 — картинки превратились в редактор: слои, прозрачный фон, правка отдельных объектов, SVG с живым текстом и апскейл до 8K",
+   "urls": [
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+    "https://x.com/GoogleDeepMind/status/2130347348953845824",
+    "https://x.com/levelsio/status/2130535941236515160",
+    "https://news.ycombinator.com/item?id=50810966",
+    "https://creators.instagram.com/blog/evolving-our-approach-to-labeling-ai-generated-content"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "type": "Product Hunt",
+   "title": "Топ недели — бесплатный ассистент Buffy, видеореклама из Claude и ChatGPT в Motn 2.0 и агенты Solid, которые сами заводят аккаунты и платят за сервисы",
+   "urls": [
+    "https://www.producthunt.com/leaderboard/daily/2026/12/7",
+    "https://www.producthunt.com/leaderboard/daily/2026/12/8",
+    "https://www.producthunt.com/leaderboard/daily/2026/12/9",
+    "https://www.producthunt.com/leaderboard/weekly/2026/50",
+    "https://www.producthunt.com/products/motn-ai",
+    "https://www.producthunt.com/products/solid-3"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "type": "Статья/релиз",
+   "title": "OpenRouter State of AI 2026 — агенты съели 79% токенов, открытые модели обрабатывают ~3/4 трафика, но ~3/4 денег всё равно уходит закрытым",
+   "urls": [
+    "https://openrouter.ai/state-of-ai/2026",
+    "https://x.com/swyx/status/2130557467268632965",
+    "https://news.ycombinator.com/item?id=50810899"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "type": "Статья/релиз",
+   "title": "Anthropic — «перестаньте мешать Claude»: лишние проверки в обвязке агента поднимают цену на 23–89% без роста качества",
+   "urls": [
+    "https://claude.dev/blog/unhobbling-agent-harnesses/",
+    "https://x.com/ClaudeDevs/status/2130377920824877172",
+    "https://x.com/addyosmani/status/2130565205382009002"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "type": "Статья/релиз",
+   "title": "Copilot Fusion — GitHub выбирает модель на каждый шаг задачи и обходит Claude Code в рейтинге агентов при цене задачи $4,13 против $15,47",
+   "urls": [
+    "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/",
+    "https://news.ycombinator.com/item?id=50811663"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "type": "Деньги/кейс",
+   "title": "Вайб-кодинг сжимается — Anything закрывает конструктор приложений через год после оценки $100 млн, Rocket закрылся, а выжившие Replit и Emergent уходят в продажу Google Ads",
+   "urls": [
+    "https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "type": "Деньги/кейс",
+   "title": "Bazzly закрыл регистрацию на сервис привлечения клиентов из Reddit и, по оценке основателя, упустил ~$20 тыс. MRR — и говорит, что сделал бы так снова",
+   "urls": [
+    "https://www.indiehackers.com/post/numbers/bazzlys-founder-says-closed-signups-cost-him-about-20k-in-mrr-FdTNwFhqdduUset7yXex"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "type": "Статья/релиз",
+   "title": "Cohere Transcribe 2 — лучшая открытая модель распознавания речи, версия Nano работает прямо в браузере, а через API — около $0,03 за час аудио",
+   "urls": [
+    "https://cohere.com/blog/transcribe-2",
+    "https://x.com/simonw/status/2130396474257309968",
+    "https://news.ycombinator.com/item?id=50799662"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "type": "Статья/релиз",
+   "title": "Эдди Османи — «хороший текст может написать только ты»: где ИИ реально помогает в письме, а где делает тексты одинаковыми",
+   "urls": [
+    "https://x.com/addyosmani/status/2130198795678015606"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "type": "Статья/релиз",
+   "title": "Prosus генерирует персональную главную страницу для каждого пользователя — +137% заказов из сгенерированных подборок в A/B-тесте",
+   "urls": [
+    "https://huggingface.co/blog/ProsusAI/made-to-order-generating-personalised-home-pages"
+   ]
+  }
+ ],
+ "topics": [
+  "AI-discovered weakness in 256-bit ECC / NSA PQC advisory / joint statement Dec 2 2026",
+  "Chrome distrust ECDSA P-256 CAs from 2027-03-15",
+  "Qwen4-35B-A3B open weights Dec 4 2026",
+  "Amazon Ergo open weights Dec 1 2026",
+  "Raschka open-weight lag analysis Dec 3 2026",
+  "Cognition $78B / Baseten $30B rounds Dec 3 2026",
+  "OpenAI struggling to close $20B round (FT via Futurism)",
+  "hiCreator Product Hunt #1 Dec 3 2026; marketing-agent wave on PH",
+  "Bitter Lesson Ate Your AI Factory essay",
+  "DrawSolve solo founder case",
+  "FLUX 3.1 Image release Dec 3 2026",
+  "Interconnects Podcast #21",
+  "Andon Labs MMM-Bench",
+  "Ode (Anthropic $1.5B services) podcast",
+  "Pangram $50M a16z / Channel Talk $38M ARR",
+  "SoduWork PH #1 Dec 4",
+  "Propello PH",
+  "OpenAI dots in ChatGPT Plus / echo.ls discovery",
+  "MAI-Transcribe-2.5",
+  "Artificial Analysis v5 / Tokedex",
+  "Latent Space Grok Bot 1.0 team bots",
+  "Breunig franchise player",
+  "Postiz $6M ARR via AI app directories",
+  "Kitze Tinkerer Club ~$400K pay-once community",
+  "Ship or Die hackathon leader $45K / FirstIndex $1M ARR / Rob Hallam sponsors",
+  "Hatchery bitter lesson for agent memory (raw logs + SQL) / ticketing for agents (hwchase17)",
+  "Stripe Link agentic spend Black Friday +95%, a16z charts",
+  "PH weekly 49: Episode, Wellows 2.0, Obvious",
+  "Higgsfield $1M Talent Contest results / RUN:TIME $500K hackathon / Seedance 2.5 cashback",
+  "Antigravity 5M WAU, remote agents /swarm + scheduled automations"
+ ],
+ "sources_checked_2026-12-04": [
+  "HN front page p1-2",
+  "simonwillison.net",
+  "X search_posts_all",
+  "Product Hunt daily 12/3, 12/4, weekly 2026/48",
+  "Interconnects",
+  "Import AI (latest Nov 30, not used)",
+  "Reddit: BLOCKED (403 for curl and WebFetch)"
+ ],
+ "sources_checked_2026-12-05": [
+  "HN p1-2",
+  "simonwillison.net",
+  "latent.space feed",
+  "OpenAI/Anthropic/HF/Google blogs",
+  "X search_posts_all incl from:addyosmani (no essay)",
+  "Product Hunt daily 12/4 (12/5 empty)",
+  "funding web search",
+  "Reddit blocked/not used"
+ ],
+ "sources_checked_2026-12-06": [
+  "HN p1-2",
+  "simonwillison.net",
+  "latent.space home",
+  "HF blog",
+  "Anthropic joint crypto statement (skipped: security)",
+  "X search experts + from:addyosmani (no new essay)",
+  "Product Hunt daily 12/5 (covered in hot) + weekly 49",
+  "Indie Hackers",
+  "web search funding (cutoffreport)",
+  "Reddit not used"
+ ],
+ "sources_checked_2026-12-09": [
+  "Product Hunt daily 7/8/9 Dec + weekly 50",
+  "HN (Algolia, Dec 7-9, 150+ points)",
+  "X expert lists incl. addyosmani",
+  "Simon Willison",
+  "Indie Hackers",
+  "Google Blog",
+  "claude.dev blog",
+  "GitHub Blog",
+  "Cohere",
+  "OpenRouter",
+  "TrustMRR",
+  "TechCrunch",
+  "Indie Brief",
+  "Hugging Face blog",
+  "Instagram creators blog"
+ ],
+ "note_2026-12-09": "Catch-up issue №4 covers Dec 7-9. Draft 2026-12-07.md (also labelled №4) was never published; its CreativeClaw, Anything and Prosus items were re-verified and folded in; its other items (SixWings, Wan 4.0, swyx/Goldratt, Writer IntentBench, Gemini 4 Live, Instagram/YouTube AI labels) were not sent and are not on the blog. Next issue is №5."
+}

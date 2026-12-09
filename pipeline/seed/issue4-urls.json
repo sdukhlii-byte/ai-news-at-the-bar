@@ -1,0 +1,73 @@
+[
+ {
+  "title": "CreativeClaw — один основатель, ноль рекламы, ~$100 тыс. за 30 дней: «креативная студия» из генераторов картинок и видео прямо внутри Claude и ChatGPT",
+  "urls": [
+   "https://trustmrr.com/startup/creativeclaw",
+   "https://indiebrief.dev/news/creativeclaw-1-founder-0-ads-100k-mo-from-one-ai-media-mcp-89c79a69",
+   "https://aiside.day/en/reports/creativeclaw",
+   "https://x.com/alphaw0ng/status/2129441048401482152"
+  ]
+ },
+ {
+  "title": "Mira — №1 воскресенья, SixWings продаёт «попадание в ответы ChatGPT» как услугу агентств, а Fere AI 2.0 вошёл в топ недели с агентами-трейдерами",
+  "urls": [
+   "https://www.producthunt.com/leaderboard/daily/2026/12/6",
+   "https://www.producthunt.com/leaderboard/weekly/2026/49",
+   "https://www.producthunt.com/products/sixwings",
+   "https://www.producthunt.com/products/fere-ai"
+  ]
+ },
+ {
+  "title": "вайб-кодинг-платформы сжимаются — Anything закрывает конструктор через год после оценки $100M, а выжившие Emergent и Replit идут в запуск Google Ads за клиентов",
+  "urls": [
+   "https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/",
+   "https://techcrunch.com/2026/12/03/vibe-coding-startups-look-to-advertising-for-growth-but-spam-risks-loom/"
+  ]
+ },
+ {
+  "title": "платформы начали отрезать охват и деньги у ИИ-контента без пометки — Instagram убирает такие посты из рекомендаций, YouTube не платит «полностью ИИ» трекам из подписок",
+  "urls": [
+   "https://creators.instagram.com/blog/evolving-our-approach-to-labeling-ai-generated-content",
+   "https://blog.youtube/news-and-events/youtube-ai-music-artist-protections/",
+   "https://techcrunch.com/2026/12/05/youtube-says-its-cutting-off-fully-ai-tracks-from-subscription-payouts/"
+  ]
+ },
+ {
+  "title": "Google Gemini 4 Live — голосовой агент отвечает за 0,39 секунды, 2000+ готовых голосов и живой перевод на 70+ языков",
+  "urls": [
+   "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/",
+   "https://aistudio.google.com/docs/live-api/live-translate"
+  ]
+ },
+ {
+  "title": "Prosus генерирует персональную главную страницу для каждого пользователя — +137% заказов из сгенерированных подборок в A/B-тесте",
+  "urls": [
+   "https://huggingface.co/blog/ProsusAI/made-to-order-generating-personalised-home-pages"
+  ]
+ },
+ {
+  "title": "«узкое место — не модель, а процессы» — swyx и другие практики переносят теорию ограничений Голдратта на ИИ-фабрики",
+  "urls": [
+   "https://latent.space/p/aisys/",
+   "https://blog.con.rs/2026/12/02/capability-gap.html",
+   "https://x.com/swyx/status/2129719320594812968",
+   "https://x.com/emollick/status/2129636554201022496"
+  ]
+ },
+ {
+  "title": "таинственная видеомодель Black Falcon обошла Seedance 2.5 на арене Higgsfield — по следам в коде это неанонсированный Alibaba Wan 4.0 с роликами до 45 секунд",
+  "urls": [
+   "https://www.testingcatalog.com/alibaba-is-testing-wan-4-0-video-model-under-black-falcon/",
+   "https://oakgen.ai/blog/wan-4-release-date",
+   "https://x.com/HuguClubs/status/2129820200014897413",
+   "https://x.com/VORTEX_Promos/status/2129223424367014023"
+  ]
+ },
+ {
+  "title": "исследование Writer — Claude Opus 5.5 молча менял деловые инструкции в 42,8% задач; у остальных 13 моделей в среднем 5,8%",
+  "urls": [
+   "https://arxiv.org/abs/2612.03914",
+   "https://huggingface.co/datasets/Writer/IntentBench"
+  ]
+ }
+]

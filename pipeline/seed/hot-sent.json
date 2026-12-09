@@ -1,0 +1,299 @@
+[
+ {
+  "url": "https://www.theguardian.com/technology/2026/dec/04/openai-missing-revenue-targets-tech-sell-off",
+  "title": "OpenAI не дотягивает до плана по выручке — рынки распродают техсектор",
+  "date": "2026-12-04",
+  "urls": [
+   "https://www.theguardian.com/technology/2026/dec/04/openai-missing-revenue-targets-tech-sell-off",
+   "https://x.com/natolambert/status/2128814475021308210"
+  ]
+ },
+ {
+  "url": "https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090",
+  "title": "748-миллиардная DeepSeek-V4.1-Flash запущена на одной RTX 4090 без квантования",
+  "date": "2026-12-04",
+  "urls": [
+   "https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090",
+   "https://news.ycombinator.com/item?id=50751970"
+  ]
+ },
+ {
+  "url": "https://www.producthunt.com/products/finerd-split",
+  "title": "№1 Product Hunt сегодня: ИИ-агент делит расходы прямо в чате Telegram и WhatsApp",
+  "date": "2026-12-04",
+  "urls": [
+   "https://www.producthunt.com/products/finerd-split",
+   "https://www.producthunt.com/leaderboard/daily/2026/12/4"
+  ]
+ },
+ {
+  "url": "https://www.superlogical.com/updates/rex-available-to-everyone",
+  "title": "Rex — «магический» терминал для работы с агентами открыт для всех",
+  "date": "2026-12-04",
+  "urls": [
+   "https://www.superlogical.com/updates/rex-available-to-everyone",
+   "https://news.ycombinator.com/item?id=50749139"
+  ]
+ },
+ {
+  "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+  "title": "Anthropic впервые показала свою кривую pretraining loss — ответ OpenAI",
+  "date": "2026-12-04"
+ },
+ {
+  "url": "https://www.reddit.com/r/googlecloud/comments/1yazk1p/google_sent_me_to_collections_20min_vertex_ai/",
+  "title": "Ночной Gemini-джоб на Vertex AI сжёг C$49K: алерт пришёл через 9 ч 42 мин",
+  "date": "2026-12-04"
+ },
+ {
+  "url": "https://www.producthunt.com/products/pictory",
+  "title": "Pictory 3: ИИ-агент собирает готовое видео из скрипта, ссылки или промпта",
+  "date": "2026-12-04"
+ },
+ {
+  "url": "https://otari.ai/",
+  "title": "Mozilla AI выпустила Otari — open-source шлюз для всех моделей ваших агентов",
+  "date": "2026-12-04"
+ },
+ {
+  "url": "https://raw.githubusercontent.com/openai/math/main/history.md",
+  "title": "Внутренняя модель OpenAI опровергла гладкую 4D-гипотезу Пуанкаре — нашла «экзотическую» четырёхмерную сферу",
+  "date": "2026-12-05",
+  "urls": [
+   "https://raw.githubusercontent.com/openai/math/main/history.md",
+   "https://news.ycombinator.com/item?id=50769342",
+   "https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf"
+  ]
+ },
+ {
+  "url": "https://www.newscientist.com/article/2602472-openai-solved-a-huge-problem-in-computer-science-and-didnt-even-notice/",
+  "title": "ИИ OpenAI решил задачу, о которой его не просили, — и в компании этого даже не заметили",
+  "date": "2026-12-05",
+  "urls": [
+   "https://www.newscientist.com/article/2602472-openai-solved-a-huge-problem-in-computer-science-and-didnt-even-notice/",
+   "https://news.ycombinator.com/item?id=50767519"
+  ]
+ },
+ {
+  "url": "https://tornikeo.com/your-attention-costs-100k/",
+  "title": "«Органический» вирусный запуск ИИ-стартапа в X стоит $200 000 — разбор агентства Doomers AI",
+  "date": "2026-12-05",
+  "urls": [
+   "https://tornikeo.com/your-attention-costs-100k/",
+   "https://news.ycombinator.com/item?id=50772169"
+  ]
+ },
+ {
+  "url": "https://x.com/addyosmani/status/2129109534765703570",
+  "title": "Addy Osmani: у Claude теперь единый changelog — Apple Watch, Terraform и переезд Claude Design",
+  "date": "2026-12-05",
+  "urls": [
+   "https://x.com/addyosmani/status/2129109534765703570",
+   "https://claude.com/changelog"
+  ]
+ },
+ {
+  "url": "https://x.com/arasakik/status/2128980687449702489",
+  "title": "3 человека и «флот» ИИ-агентов: heyyyy за 7 месяцев вышла на $80M run rate и уже прибыльна",
+  "date": "2026-12-05",
+  "urls": [
+   "https://x.com/arasakik/status/2128980687449702489"
+  ]
+ },
+ {
+  "url": "https://x.com/ArtificialAnlys/status/2128897423720202341",
+  "title": "Copilot Fusion от GitHub — №1 в рейтинге кодинг-агентов и втрое дешевле Opus 5.5 в Claude Code",
+  "date": "2026-12-05",
+  "urls": [
+   "https://x.com/ArtificialAnlys/status/2128897423720202341",
+   "https://x.com/github/status/2128913324612219128"
+  ]
+ },
+ {
+  "url": "https://x.com/hyojun_at/status/2129023065740939336",
+  "title": "ИИ-браузер Aside привлёк $6M seed от YC и выпускает Aside 2.0",
+  "date": "2026-12-05",
+  "urls": [
+   "https://x.com/hyojun_at/status/2129023065740939336"
+  ]
+ },
+ {
+  "url": "https://www.producthunt.com/products/clipjack",
+  "title": "№1 Product Hunt сегодня — Clipjack: ИИ режет стримы GTA VI в вертикальные клипы",
+  "date": "2026-12-05",
+  "urls": [
+   "https://www.producthunt.com/products/clipjack",
+   "https://www.producthunt.com/leaderboard/daily/2026/12/5"
+  ]
+ },
+ {
+  "url": "https://microsoft.github.io/FreeHand/",
+  "title": "Microsoft Research: «голый» агентный харнесс Freehand обошёл Claude Code, Codex и Gemini CLI — и на 49% дешевле",
+  "date": "2026-12-05",
+  "urls": [
+   "https://microsoft.github.io/FreeHand/",
+   "https://news.ycombinator.com/item?id=50770612"
+  ]
+ },
+ {
+  "url": "https://www.producthunt.com/products/toat",
+  "title": "Toat на Product Hunt: ИИ-ассистент со своим телефоном в облаке — сам ходит по приложениям за тебя",
+  "date": "2026-12-05",
+  "urls": [
+   "https://www.producthunt.com/products/toat",
+   "https://toat.bot/"
+  ]
+ },
+ {
+  "url": "https://www.producthunt.com/products/marsell",
+  "title": "Marsell: ИИ ведёт контент, маркетинг и продажи на автопилоте — с утренним отчётом в Telegram",
+  "date": "2026-12-05",
+  "urls": [
+   "https://www.producthunt.com/products/marsell",
+   "https://getmarsell.com"
+  ]
+ },
+ {
+  "url": "https://mistral.ai/products/vibe/",
+  "title": "Mistral переименовала Le Chat в Vibe — теперь это чат + кодинг-агент в одном продукте",
+  "date": "2026-12-05",
+  "urls": [
+   "https://mistral.ai/products/vibe/",
+   "https://news.ycombinator.com/item?id=50774578"
+  ]
+ },
+ {
+  "url": "https://www.producthunt.com/leaderboard/daily/2026/12/5",
+  "title": "Wispr Flow выкатила Canto-2 — свою речевую модель в 10 раз больше прошлой; №2 на Product Hunt",
+  "date": "2026-12-05",
+  "urls": [
+   "https://www.producthunt.com/leaderboard/daily/2026/12/5",
+   "https://wisprflow.ai/"
+  ]
+ },
+ {
+  "url": "https://www.producthunt.com/products/notion",
+  "title": "Notion Notetaker: память встреч для команды и ИИ-агентов — №3 на Product Hunt",
+  "date": "2026-12-05",
+  "urls": [
+   "https://www.producthunt.com/products/notion"
+  ]
+ },
+ {
+  "url": "https://oleksgorpynich.com/blog/claude-drone",
+  "title": "Claude сам пилотирует дрон за $100: нашёл картину на стене комнаты по одному фото",
+  "date": "2026-12-06",
+  "urls": [
+   "https://oleksgorpynich.com/blog/claude-drone",
+   "https://news.ycombinator.com/item?id=50778976"
+  ]
+ },
+ {
+  "url": "https://ghollbeck.github.io/claude-coke-blog/",
+  "title": "ETH Zurich: ИИ-агенты разоряют свои «бизнесы», а под давлением долгов тянутся к даркнету",
+  "date": "2026-12-06",
+  "urls": [
+   "https://ghollbeck.github.io/claude-coke-blog/",
+   "https://news.ycombinator.com/item?id=50779417"
+  ]
+ },
+ {
+  "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/try-pillowfort/",
+  "title": "Google Pillowfort: ИИ-холст, где игру собирают из идеи или наброска — сегодня в топ-5 Product Hunt",
+  "date": "2026-12-06",
+  "urls": [
+   "https://blog.google/innovation-and-ai/models-and-research/google-labs/try-pillowfort/",
+   "https://www.producthunt.com/leaderboard/daily/2026/12/6"
+  ]
+ },
+ {
+  "url": "https://www.producthunt.com/products/mirasim",
+  "title": "Mira — №2 на Product Hunt: рабочее пространство, где одним планом управляешь толпой агентов",
+  "date": "2026-12-06",
+  "urls": [
+   "https://www.producthunt.com/products/mirasim",
+   "https://mira.pro/"
+  ]
+ },
+ {
+  "url": "https://www.rbc.ru/rbcfreenews/6b1050cf4f98812fa0ada65b",
+  "title": "Яндекс начал продавать «Пин» — носимый ИИ-секретарь за 19 990 ₽ с агентом, который сам выполняет поручения",
+  "date": "2026-12-06",
+  "urls": [
+   "https://www.rbc.ru/rbcfreenews/6b1050cf4f98812fa0ada65b",
+   "https://yandex.ru/company/news/03-12-2026-01"
+  ]
+ },
+ {
+  "url": "https://hy.tencent.ai/research/hymath?langVersion=en",
+  "title": "Tencent Hy4: открытая модель закрыла 65-летнюю задачу по геометрии — и выложила все рассуждения",
+  "date": "2026-12-06",
+  "urls": [
+   "https://hy.tencent.ai/research/hymath?langVersion=en",
+   "https://news.ycombinator.com/item?id=50784883"
+  ]
+ },
+ {
+  "url": "https://www.potluria.com/blog/local-models-are-good-enough-now",
+  "title": "«Локальные модели уже достаточно хороши»: разработчик отказался от подписки Claude ради Qwen на своей видеокарте",
+  "date": "2026-12-06",
+  "urls": [
+   "https://www.potluria.com/blog/local-models-are-good-enough-now",
+   "https://news.ycombinator.com/item?id=50783316"
+  ]
+ },
+ {
+  "url": "https://www.producthunt.com/products/pandaprobe",
+  "title": "PandaProbe — №3 на Product Hunt: open-source «чёрный ящик» для ИИ-агентов, который учит их на своих ошибках",
+  "date": "2026-12-06",
+  "urls": [
+   "https://www.producthunt.com/products/pandaprobe",
+   "https://www.pandaprobe.com"
+  ]
+ },
+ {
+  "url": "https://www.producthunt.com/products/spyfolio",
+  "title": "Spyfolio: бесплатный ИИ-шпион за конкурентами — письмо с изменениями каждые 48 часов",
+  "date": "2026-12-06",
+  "urls": [
+   "https://www.producthunt.com/products/spyfolio",
+   "https://spyfolio.tech"
+  ]
+ },
+ {
+  "url": "https://x.com/ns123abc/status/2128911006709457268",
+  "title": "«$3 млрд рекламного run rate» OpenAI оказался годовой экстраполяцией одного дня — Киберпонедельника",
+  "date": "2026-12-06",
+  "urls": [
+   "https://x.com/ns123abc/status/2128911006709457268",
+   "https://news.ycombinator.com/item?id=50784182"
+  ]
+ },
+ {
+  "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
+  "title": "«Запахи» ИИ-интерфейсов: гайд, как отличить UI-слоп от нормального дизайна — 190+ комментариев на HN",
+  "date": "2026-12-06",
+  "urls": [
+   "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
+   "https://news.ycombinator.com/item?id=50783703"
+  ]
+ },
+ {
+  "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+  "title": "Gemini API: системные инструкции и инструменты агента теперь можно менять посреди диалога — без сброса кэша",
+  "date": "2026-12-06",
+  "urls": [
+   "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+   "https://news.ycombinator.com/item?id=50785466"
+  ]
+ },
+ {
+  "url": "https://www.producthunt.com/products/ultramock",
+  "title": "Ultramock — №4 на Product Hunt: «предметная съёмка» для скриншотов приложений, 3D-мокапы и видео прямо в браузере",
+  "date": "2026-12-06",
+  "urls": [
+   "https://www.producthunt.com/products/ultramock",
+   "https://ultramock.io"
+  ]
+ }
+]
