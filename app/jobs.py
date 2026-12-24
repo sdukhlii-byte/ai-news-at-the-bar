@@ -1,7 +1,7 @@
 """One post, end to end."""
 import json, time, uuid
 from datetime import datetime
-from . import config, state, digest, writer, images, formatter, telegram, backfill
+from . import config, state, digest, writer, images, formatter, telegram, backfill, quota
 
 class TransientError(RuntimeError):
     """Temporary external failure (OpenAI quota/5xx/network). The slot should be retried later, not consumed."""
@@ -43,8 +43,8 @@ def build(lang, st, force_item=None, force_fmt=None, allow_fallback=True):
                     "visible_chars": formatter.visible_len(html_text)}
             return payload, meta, spec
         except Exception as e:
-            if backfill.is_quota_error(e):
-                # Account-level failure (no credits / rate limit): trying other items is pointless
+            if quota.is_quota_exhausted_error(e) or quota.is_transient_openai_error(e) or backfill.is_quota_error(e):
+                # Account-level or transient API failure: trying other items is pointless
                 # and must not be reported as "items rejected". Bubble up as transient.
                 raise TransientError(str(e)) from e
             errors.append(f"{item.get('id')}: {e}")

@@ -25,7 +25,7 @@ Personal project. Runs on the personal Railway account (sdukhlii-byte), never on
 `POSTING_ENABLED=true`: goes live at the next slot.
 
 ## Volume
-Mount at `/data`: `state.json`, `used-phrases-ru.json`, `used-phrases-en.json` (seeded from `seed/`), `covers/`.
+Mount at `/data`: `state.json`, `used-phrases-ru.json`, `used-phrases-en.json` (seeded from `seed/`), `covers/`, `backfill.json`, `openai_quota.json`.
 
 ## Env
 See `.env.example`. Secrets: `TELEGRAM_BOT_TOKEN`, `OPENAI_API_KEY` (Railway service variables only).
@@ -35,7 +35,9 @@ See `.env.example`. Secrets: `TELEGRAM_BOT_TOKEN`, `OPENAI_API_KEY` (Railway ser
 - `python -m app.cli dry-run ru|en`: full generation into `/data/dryrun/<id>/`, sends nothing, records nothing
 - `python -m app.cli send-seed ru|en`: sends the approved test posts from `seed_posts/` (refuses unless `POSTING_ENABLED=true`), then journals them
 - `python -m app.cli publish-now ru|en`: generate and send one post now (same switch); does not consume a clock slot
-- `python -m unittest discover -s tests -v`: unit tests for length trim, fact-check feedback, item fallback, and slot retry
+- `python -m app.cli backfill-list` / `backfill-clear`: inspect or drop queued backfill entries
+- `python -m app.cli quota-status` / `quota-reset`: inspect or clear the OpenAI quota cooldown
+- `python -m unittest discover -s tests -v`: unit tests for length trim, fact-check feedback, item fallback, slot retry, quota backoff, and backfill caps
 
 ## Personal hosting options (not GG / Coinplay)
 1. **Railway, personal account sdukhlii-byte** (chosen): Dockerfile + volume + variables, ~$1-3/month for an idle Python loop plus image/LLM spend.
@@ -52,7 +54,11 @@ Image medium ≈ $0.05, text + checks a few cents. 4 posts/day ≈ $0.3-0.5/day.
 `backfill.json` on the volume. Seed entries: `seed/backfill.json` (merged once at startup).
 - Extra posts only 10:00-22:00 Madrid, at least 90 min from any other post in the same channel and from the regular 11:00/19:00 slots.
 - A regular slot that ends its grace window without a post is registered as an owed backfill entry (item = next unused digest item at send time). If that slot is sent later, the owed entry is dropped.
-- OpenAI quota / 429 errors are transient: they don't burn slot attempts, and a backfill entry is postponed 30 min.
+- OpenAI insufficient-quota / credit-balance-exhausted 429s trip a **global** cooldown (default 1h → 2h → 4h → 6h, persisted in `openai_quota.json`). Immediate retries are skipped. The cooldown covers regular 11:00 / 19:00 slots, backfill, text, and image calls. Transient rate-limit 429s still retry with a short delay and do not use this breaker. A successful OpenAI call, or `quota-reset`, clears the cooldown.
+- Quota errors do not burn slot, backfill, or writer attempts.
+- Queued backfill items older than `BACKFILL_MAX_AGE_HOURS` (default 72) are marked `expired` instead of publishing stale news.
+- At most `BACKFILL_MAX_PER_DAY` (default 2) backfill posts per channel per day, still spaced by 90 minutes.
+- Writer drafts are capped by `WRITER_TRIES` (default 3). Cover generations are capped by `COVER_TRIES` (default 3).
 - New digest items that appear after the baseline snapshot (for example catch-up issue No.4) are auto-queued for both channels at the next free daytime time.
-- `/health` shows `slots` and `backfill`.
-- CLI: `python -m app.cli backfill-list`, `python -m app.cli backfill-add <ru|en> <item_id|-> <ISO time> [note]`.
+- `/health` shows `slots`, `backfill`, `backfill_counts`, and `quota`.
+- CLI: `python -m app.cli backfill-list`, `python -m app.cli backfill-add <ru|en> <item_id|-> <ISO time> [note]`, `python -m app.cli backfill-clear`, `python -m app.cli quota-status`, `python -m app.cli quota-reset`.

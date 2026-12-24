@@ -7,7 +7,7 @@ _tmp = tempfile.mkdtemp(prefix="autoposter-bf-")
 os.environ["DATA_DIR"] = _tmp
 os.environ["POSTING_ENABLED"] = "false"
 
-from app import backfill, jobs, main, digest
+from app import backfill, jobs, main, digest, quota
 
 TZ = ZoneInfo("Europe/Madrid")
 
@@ -30,6 +30,8 @@ class QueueTests(unittest.TestCase):
     def setUp(self):
         p = backfill._p()
         if p.exists(): p.unlink()
+        qp = quota._p()
+        if qp.exists(): qp.unlink()
 
     def test_seed_is_idempotent(self):
         n1 = backfill.seed_from_file()
@@ -46,7 +48,8 @@ class QueueTests(unittest.TestCase):
         e = backfill.load()["entries"][0]
         self.assertEqual(e["status"], "queued")
         self.assertEqual(e["attempts"], 0)
-        self.assertGreater(backfill._dt(e["planned_at"]), now)
+        self.assertTrue(quota.is_blocked(now))
+        self.assertGreater(quota.blocked_until(now), now)
 
     def test_already_used_item_is_skipped(self):
         backfill.add("ru", "item-y", "t", "2026-12-10T13:00:00+01:00")
@@ -82,6 +85,8 @@ class ScanTests(unittest.TestCase):
     def setUp(self):
         p = backfill._p()
         if p.exists(): p.unlink()
+        qp = quota._p()
+        if qp.exists(): qp.unlink()
 
     def test_baseline_then_new_items_are_queued(self):
         with mock.patch.object(digest, "list_items", return_value=[{"id": "a"}, {"id": "b"}]):
@@ -99,6 +104,8 @@ class ScanTests(unittest.TestCase):
 class QuotaSlotTests(unittest.TestCase):
     def test_quota_error_detected(self):
         self.assertTrue(backfill.is_quota_error(RuntimeError("openai chat/completions 429: credit_balance_exhausted")))
+        self.assertTrue(backfill.is_quota_error(RuntimeError("openai chat/completions 429: insufficient_quota")))
+        self.assertFalse(backfill.is_quota_error(RuntimeError("openai chat/completions 429: rate_limit_exceeded")))
         self.assertFalse(backfill.is_quota_error(RuntimeError("post rejected after retries: headline ends with a period")))
 
     def test_build_raises_transient_on_quota(self):
