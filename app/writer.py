@@ -93,7 +93,8 @@ class PostRejected(RuntimeError):
 def _only_length(errs):
     return bool(errs) and all("too long" in e.lower() for e in errs)
 
-def write(lang, item, fmt, tries=6):
+def write(lang, item, fmt, tries=None):
+    tries = config.WRITER_TRIES if tries is None else tries
     used = state.phrases(lang)["used"]; banned = _banned(lang)
     feedback, last = [], None
     max_subheads = 2 if lang == "en" else 3

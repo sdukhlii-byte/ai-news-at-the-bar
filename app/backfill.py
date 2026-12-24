@@ -1,24 +1,26 @@
 """Backfill queue: extra posts for slots that were missed, paced through daytime hours.
 
 The queue lives on the volume (DATA_DIR/backfill.json) so it survives redeploys.
-Entry: {"lang", "item_id", "title", "planned_at" (ISO, Madrid), "status": queued|sent|skipped|failed,
+Entry: {"lang", "item_id", "title", "planned_at" (ISO, Madrid), "queued_at",
+        "status": queued|sent|skipped|failed|expired,
         "attempts", "note", "message_id"}
 Rules:
 - only 10:00-22:00 Madrid; never at night
 - at least MIN_GAP_MIN minutes from any other post in the same channel (regular slot or earlier backfill)
 - regular 11:00 / 19:00 slots keep working; backfill entries are planned in the gaps
 - an item already used by that channel is skipped (no duplicates)
-- OpenAI quota errors postpone the entry instead of burning attempts
+- OpenAI quota exhaustion trips a global cooldown; entries stay queued and do not burn attempts
+- queued items older than BACKFILL_MAX_AGE_HOURS are expired instead of publishing stale news
+- at most BACKFILL_MAX_PER_DAY backfill posts per channel per calendar day
 """
 import json, os
 from datetime import datetime, timedelta, time as dtime
-from . import config, state, digest
+from . import config, state, digest, quota
 
 DAY_START = dtime(10, 0)
 DAY_END = dtime(22, 0)
 MIN_GAP_MIN = 90
 MAX_ATTEMPTS = 3
-QUOTA_RETRY = timedelta(minutes=30)
 
 def _p(): return config.DATA_DIR / "backfill.json"
 
@@ -36,12 +38,17 @@ def _dt(s):
     d = datetime.fromisoformat(s)
     return d
 
+def _aware(d, tz):
+    if d.tzinfo is None:
+        return d.replace(tzinfo=tz)
+    return d
+
 def in_daytime(now):
     return DAY_START <= now.time() < DAY_END
 
 def is_quota_error(e):
-    s = str(e).lower()
-    return "insufficient_quota" in s or "credit_balance_exhausted" in s or "openai" in s and " 429" in s
+    """True for billing/quota exhaustion (not a transient rate-limit 429)."""
+    return quota.is_quota_exhausted_error(e)
 
 def add(lang, item_id, title, planned_at, note=""):
     q = load()
@@ -49,6 +56,7 @@ def add(lang, item_id, title, planned_at, note=""):
         if e["lang"] == lang and e["item_id"] == item_id:
             return False
     q["entries"].append({"lang": lang, "item_id": item_id, "title": title, "planned_at": planned_at,
+                         "queued_at": datetime.now().isoformat(timespec="seconds"),
                          "status": "queued", "attempts": 0, "note": note})
     save(q)
     return True
@@ -72,9 +80,35 @@ def seed_from_file():
 def summary():
     q = load()
     out = []
-    for e in sorted(q["entries"], key=lambda x: x["planned_at"]):
-        out.append({k: e.get(k) for k in ("lang", "planned_at", "status", "title", "message_id", "attempts") if e.get(k) is not None})
+    for e in sorted(q["entries"], key=lambda x: x.get("planned_at") or ""):
+        out.append({k: e.get(k) for k in ("lang", "planned_at", "queued_at", "status", "title", "message_id", "attempts", "note") if e.get(k) is not None})
     return out
+
+def counts():
+    q = load()
+    out = {"queued": 0, "sent": 0, "skipped": 0, "failed": 0, "expired": 0, "total": 0}
+    for e in q.get("entries", []):
+        status = e.get("status") or "queued"
+        out["total"] += 1
+        if status in out:
+            out[status] += 1
+        else:
+            out[status] = out.get(status, 0) + 1
+    return out
+
+def clear_queued():
+    """Drop queued entries. Sent/failed/expired history is kept."""
+    q = load()
+    keep, dropped = [], 0
+    for e in q["entries"]:
+        if e.get("status") == "queued":
+            dropped += 1
+            continue
+        keep.append(e)
+    q["entries"] = keep
+    save(q)
+    print(f"[backfill] cleared {dropped} queued entries", flush=True)
+    return dropped
 
 def _channel_post_times(st, lang, tz):
     """Times of posts already sent in this channel (from state.sent) plus planned regular slots today/tomorrow."""
@@ -111,6 +145,77 @@ def next_free_time(st, lang, after, tz, extra_busy=()):
         cand = max(clash) + gap
     return cand
 
+def _entry_age_ref(e, tz):
+    """Oldest known timestamp for a queued item: news/slot age, not a postponed retry time."""
+    times = []
+    for key in ("queued_at", "planned_at"):
+        raw = e.get(key)
+        if not raw:
+            continue
+        try:
+            times.append(_aware(_dt(raw), tz))
+        except ValueError:
+            pass
+    owed = e.get("owed_slot") or ""
+    try:
+        date_s, time_s, _lang = owed.split(" ")
+        times.append(datetime.fromisoformat(f"{date_s}T{time_s}").replace(tzinfo=tz))
+    except ValueError:
+        pass
+    return min(times) if times else None
+
+def expire_stale(now, tz=None, max_age_hours=None):
+    """Mark queued items older than the configured age as expired. Returns how many expired."""
+    tz = tz or now.tzinfo
+    max_age_hours = config.BACKFILL_MAX_AGE_HOURS if max_age_hours is None else max_age_hours
+    cutoff = now - timedelta(hours=max_age_hours)
+    q = load()
+    n = 0
+    for e in q["entries"]:
+        if e.get("status") != "queued":
+            continue
+        ref = _entry_age_ref(e, tz)
+        if ref is None or ref > cutoff:
+            continue
+        e["status"] = "expired"
+        e["note"] = ((e.get("note") or "") + f" | expired: older than {max_age_hours}h").strip(" |")
+        n += 1
+    if n:
+        save(q)
+        print(f"[backfill] expired {n} stale queued entries (>{max_age_hours}h)", flush=True)
+    return n
+
+def _sent_backfill_today(st, lang, now, tz):
+    today = now.date()
+    n = 0
+    seen = set()
+    for e in load().get("entries", []):
+        if e.get("lang") != lang or e.get("status") != "sent":
+            continue
+        raw = e.get("sent_at") or e.get("planned_at")
+        if not raw:
+            continue
+        try:
+            d = _aware(_dt(raw), tz)
+        except ValueError:
+            continue
+        if d.date() == today:
+            n += 1
+            if e.get("message_id") is not None:
+                seen.add(e.get("message_id"))
+    for s in st.get("sent", []):
+        if s.get("lang") != lang or s.get("kind") != "backfill" or not s.get("at"):
+            continue
+        if s.get("message_id") in seen:
+            continue
+        try:
+            d = _aware(datetime.fromisoformat(s["at"]), tz)
+        except ValueError:
+            continue
+        if d.date() == today:
+            n += 1
+    return n
+
 def scan_new_digest_items(st, tz, now):
     """Auto-queue digest items that appear after the baseline snapshot (e.g. catch-up issue No.4)."""
     q = load()
@@ -144,6 +249,7 @@ def scan_new_digest_items(st, tz, now):
             except Exception:
                 title = ""
             q["entries"].append({"lang": lang, "item_id": iid, "title": title, "planned_at": t.isoformat(timespec="minutes"),
+                                 "queued_at": now.isoformat(timespec="seconds"),
                                  "status": "queued", "attempts": 0, "note": "auto: new digest item"})
             added += 1
     q["known_digest_ids"] = sorted(known | set(ids))
@@ -153,16 +259,24 @@ def scan_new_digest_items(st, tz, now):
 
 def process(st, tz, now, publish_item):
     """Send at most one due backfill entry per tick. publish_item(lang, st, item_id) -> (meta, res)."""
+    expire_stale(now, tz)
+    if quota.is_blocked(now):
+        until = quota.blocked_until(now)
+        print(f"[backfill] skipped: OpenAI quota backoff until {until.isoformat(timespec='seconds')}", flush=True)
+        return
     if not in_daytime(now):
         return
     q = load()
-    due = [e for e in q["entries"] if e["status"] == "queued" and _dt(e["planned_at"]) <= now]
+    due = [e for e in q["entries"] if e["status"] == "queued" and _aware(_dt(e["planned_at"]), tz) <= now]
     due.sort(key=lambda e: e["planned_at"])
     for e in due:
         lang = e["lang"]
         if e["item_id"] and e["item_id"] in (st.get("used_items", {}).get(lang) or {}):
             e["status"] = "skipped"; e["note"] = (e.get("note", "") + " | already in channel").strip(" |")
             save(q); print(f"[backfill] {lang} {e['item_id'][:8]} already published, skipped", flush=True)
+            continue
+        if _sent_backfill_today(st, lang, now, tz) >= config.BACKFILL_MAX_PER_DAY:
+            print(f"[backfill] {lang} daily cap {config.BACKFILL_MAX_PER_DAY} reached, leaving queued", flush=True)
             continue
         # spacing: don't post if this channel had any post in the last MIN_GAP_MIN, or a regular slot is within MIN_GAP_MIN
         busy = _channel_post_times(st, lang, tz)
@@ -179,10 +293,17 @@ def process(st, tz, now, publish_item):
             save(q)
             print(f"[backfill] {lang} sent message_id={res.get('message_id')} item={meta['item']['url']}", flush=True)
         except Exception as ex:
-            if is_quota_error(ex):
-                e["planned_at"] = (now + QUOTA_RETRY).isoformat(timespec="minutes")
+            if is_quota_error(ex) or quota.is_quota_exhausted_error(ex):
+                if not quota.is_blocked(now):
+                    quota.trip(ex, now)
                 e["error"] = str(ex)[:200]
-                print(f"[backfill] {lang} postponed (quota/API): retry at {e['planned_at']}", flush=True)
+                until = quota.blocked_until(now)
+                print(f"[backfill] {lang} quota exhausted; global backoff"
+                      + (f" until {until.isoformat(timespec='seconds')}" if until else ""), flush=True)
+            elif quota.is_transient_openai_error(ex):
+                e["error"] = str(ex)[:200]
+                e["planned_at"] = (now + timedelta(minutes=20)).isoformat(timespec="minutes")
+                print(f"[backfill] {lang} postponed (transient API): retry at {e['planned_at']}", flush=True)
             else:
                 e["attempts"] = int(e.get("attempts") or 0) + 1
                 e["error"] = str(ex)[:300]
@@ -221,6 +342,7 @@ def register_owed_slots(st, tz, now):
         start = max([now] + planned)
         t = next_free_time(st, lang, start, tz, extra_busy=planned)
         q["entries"].append({"lang": lang, "item_id": "", "title": "(next unused digest item)", "planned_at": t.isoformat(timespec="minutes"),
+                             "queued_at": now.isoformat(timespec="seconds"),
                              "status": "queued", "attempts": 0, "note": f"owed: slot {key} ended without a post", "owed_slot": key,
                              "auto_owed": True})
         added += 1; changed = True

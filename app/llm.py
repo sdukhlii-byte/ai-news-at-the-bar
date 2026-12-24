@@ -1,20 +1,33 @@
 """OpenAI calls (stdlib). Key only from config; errors are redacted."""
 import base64, json, time, urllib.request, urllib.error
-from . import config
+from . import config, quota
 
 def _post(path, body, timeout=300, retries=2):
+    quota.ensure_allowed()
+    last_err = None
     for attempt in range(retries + 1):
         req = urllib.request.Request("https://api.openai.com/v1/" + path, data=json.dumps(body).encode(),
                                      headers={"Authorization": "Bearer " + config.OPENAI_API_KEY, "Content-Type": "application/json"})
         try:
-            return json.load(urllib.request.urlopen(req, timeout=timeout))
+            result = json.load(urllib.request.urlopen(req, timeout=timeout))
+            quota.note_success()
+            return result
         except urllib.error.HTTPError as e:
-            msg = e.read().decode("utf-8", "replace").replace(config.OPENAI_API_KEY, "***")[:300]
-            if e.code in (429, 500, 502, 503) and attempt < retries: time.sleep(5 * (attempt + 1)); continue
+            msg = e.read().decode("utf-8", "replace").replace(config.OPENAI_API_KEY or "___", "***")[:300]
+            kind = quota.classify_http(e.code, msg)
+            if kind == "quota":
+                # Immediate retries cannot restore credits; trip the global breaker and stop.
+                quota.trip(f"openai {path} {e.code}: {msg}")
+                raise RuntimeError(f"openai {path} {e.code}: {msg}")
+            retryable = e.code in (429, 500, 502, 503)
+            if retryable and attempt < retries:
+                time.sleep(5 * (attempt + 1)); continue
             raise RuntimeError(f"openai {path} {e.code}: {msg}")
         except (urllib.error.URLError, TimeoutError) as e:
+            last_err = e
             if attempt < retries: time.sleep(5); continue
             raise RuntimeError(f"openai {path} network: {e}")
+    raise RuntimeError(f"openai {path} failed: {last_err}")
 
 def chat_json(model, system, user, images=None):
     content = [{"type": "text", "text": user}]

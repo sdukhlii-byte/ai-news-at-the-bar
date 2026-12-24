@@ -1,6 +1,6 @@
 """Cover generation (gpt-image-2) with a vision check that the headline text came out verbatim."""
 import re, uuid
-from . import config, llm
+from . import config, llm, quota
 
 PALETTES = [
  "Deep ultramarine (#1D1B5C) background with acid-lime (#CCE738) accents",
@@ -46,10 +46,13 @@ def make_cover(lang, cover, st, post_id):
     pi = choices[len(st["sent"]) % len(choices)]
     prompt = build_prompt(lang, cover, PALETTES[pi])
     out = config.DATA_DIR / "covers" / f"{post_id}.png"
-    for attempt in range(3):
+    for attempt in range(max(1, config.COVER_TRIES)):
         b64 = llm.image(prompt, out)
         try:
             if text_ok(b64, cover): break
-        except Exception: break
+        except Exception as ex:
+            if quota.is_quota_exhausted_error(ex) or quota.is_transient_openai_error(ex):
+                raise
+            break
     used.append(pi)
     return out, prompt

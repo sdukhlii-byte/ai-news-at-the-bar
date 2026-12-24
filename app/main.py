@@ -1,7 +1,7 @@
 """Scheduler + tiny HTTP server (/health, /covers/*). POSTING_ENABLED=false => nothing is generated or sent."""
 import http.server, json, threading, time, traceback, zoneinfo
 from datetime import datetime, timedelta, time as dtime
-from . import config, state, jobs, backfill, digest
+from . import config, state, jobs, backfill, digest, quota
 
 TZ = zoneinfo.ZoneInfo(config.TZ)
 LAST = {"tick": None, "last_error": None}
@@ -26,6 +26,8 @@ class H(http.server.BaseHTTPRequestHandler):
                                "schedule": {k: [t.strftime("%H:%M") for t in config.slots_for(k)] for k in config.CHANNELS},
                                "slots": {k: (v if isinstance(v, str) else {kk: v.get(kk) for kk in ("status", "attempts", "message_id", "error") if v.get(kk) is not None})
                                          for k, v in sorted((st.get("slots") or {}).items())[-16:]},
+                               "quota": quota.snapshot(),
+                               "backfill_counts": backfill.counts(),
                                "backfill": backfill.summary()}).encode()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(body)
         elif self.path.startswith("/covers/") and self.path.endswith(".png") and "/" not in self.path[8:] and ".." not in self.path:
@@ -138,11 +140,12 @@ def _run_slot(st, lang, key, now, *, catchup=False):
         return True
     except Exception as e:
         err = f"{key}: {e}"[:400]
-        if isinstance(e, jobs.TransientError) or backfill.is_quota_error(e):
+        if isinstance(e, jobs.TransientError) or backfill.is_quota_error(e) or quota.is_transient_openai_error(e):
             # External outage (e.g. OpenAI credits exhausted): do not burn attempts, retry later.
+            retry_at = quota.blocked_until() or (datetime.now(TZ) + TRANSIENT_RETRY)
             st["slots"][key] = {"status": "retry", "attempts": attempts - 1, "error": err, "transient": True,
                                 "at": datetime.now(TZ).isoformat(timespec="seconds"),
-                                "next_try": (datetime.now(TZ) + TRANSIENT_RETRY).isoformat(timespec="seconds"),
+                                "next_try": retry_at.isoformat(timespec="seconds"),
                                 "catchup_attempted": bool(rec.get("catchup_attempted"))}
             LAST["last_error"] = err
             print(f"[slot] {key} TRANSIENT (will retry): {str(e)[:200]}", flush=True)
@@ -163,6 +166,8 @@ def catchup_failed_slots(now=None):
     """Publish a same-day morning slot that already failed, once, if it is still before 17:00."""
     now = now or datetime.now(TZ)
     if not config.POSTING_ENABLED:
+        return
+    if quota.is_blocked(now):
         return
     st = state.load()
     for lang in config.CHANNELS:
@@ -189,11 +194,16 @@ def tick():
         if not config.POSTING_ENABLED:
             print(f"[slot] {key} due, POSTING_ENABLED=false -> nothing generated, nothing sent", flush=True)
             continue
+        if quota.is_blocked(now):
+            until = quota.blocked_until(now)
+            print(f"[slot] {key} due, OpenAI quota backoff until {until.isoformat(timespec='seconds')} -> skip", flush=True)
+            continue
         _run_slot(st, lang, key, now, catchup=False)
         st = state.load()
     if config.POSTING_ENABLED:
         try:
             st = state.load()
+            backfill.expire_stale(now, TZ)
             backfill.scan_new_digest_items(st, TZ, now)
             backfill.register_owed_slots(st, TZ, now)
             backfill.reconcile_owed(st)
