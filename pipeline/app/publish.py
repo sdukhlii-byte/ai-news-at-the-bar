@@ -69,6 +69,7 @@ def chunks(md, limit=3500):
 
 def tg_send(text_html, reply_to=None):
     _guard()
+    if not config.TELEGRAM_ENABLED: raise Disabled("TELEGRAM_ENABLED=false")
     if not (config.TELEGRAM_BOT_TOKEN and config.STAN_CHAT_ID): raise RuntimeError("Telegram DM not configured")
     data = {"chat_id": config.STAN_CHAT_ID, "text": text_html, "parse_mode": "HTML",
             "link_preview_options": {"is_disabled": True}}
@@ -79,11 +80,11 @@ def tg_send(text_html, reply_to=None):
     return out["result"]["message_id"]
 
 def notify(text):
-    """Plain alert to Stan. Never raises; silent when publishing is disabled."""
+    """Plain alert to Stan. Never raises; only logged when publishing or Telegram is disabled."""
     try:
         return tg_send(html.escape(text, quote=False))
-    except Disabled:
-        print(f"[notify, publishing disabled] {text}")
+    except Disabled as e:
+        print(f"[notify, not sent: {e}] {text}")
     except Exception as e:
         print(f"[notify failed] {config.redact(e)[:200]}")
 

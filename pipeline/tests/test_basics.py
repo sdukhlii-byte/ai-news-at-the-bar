@@ -21,6 +21,34 @@ class T(unittest.TestCase):
         with self.assertRaises(publish.Disabled): publish.tg_send("x")
         with self.assertRaises(publish.Disabled): publish.sheet_rows([["a"]])
 
+    def _digest(self, telegram, ingest):
+        from unittest import mock
+        from app import pipeline
+        cand = {"id": "c0", "source": "OpenAI", "title": "T", "url": "https://a.com/tg", "date": "", "text": "x"}
+        item = {"type": "Статья/релиз", "title": "Тест", "summary": "Раз два.", "why": "w", "how": "h", "read_time": "1",
+                "input_ids": ["c0"], "sources": [{"label": "A", "url": "https://a.com/tg"}]}
+        run = mock.Mock(spent=0.0)
+        run.chat_json.side_effect = [{"picks": [{"ids": ["c0"]}]}, {"items": [item], "lead": 1, "try_today": "1) x"}, {"ok": True}]
+        with mock.patch.object(config, "PUBLISHING_ENABLED", True), mock.patch.object(config, "TELEGRAM_ENABLED", telegram), \
+             mock.patch.object(config, "TELEGRAM_BOT_TOKEN", "t"), mock.patch.object(config, "STAN_CHAT_ID", "1"), \
+             mock.patch.object(pipeline.llm, "Run", return_value=run), mock.patch.object(pipeline.sources, "collect", return_value=[cand]), \
+             mock.patch.object(pipeline, "_texts", side_effect=lambda c, per=0: c), \
+             mock.patch.object(publish, "ingest", ingest), \
+             mock.patch.object(publish, "_req", return_value=(200, {"ok": True, "result": {"message_id": 1}})) as req:
+            try: return pipeline.run_digest(dry=False), req.call_count
+            finally: publish.notify("alert"); self.calls = req.call_count
+
+    def test_telegram_switch(self):
+        from unittest import mock
+        blog = mock.Mock()
+        res, n = self._digest(False, blog)
+        self.assertEqual(res["status"], "done"); blog.assert_called_once(); self.assertEqual(self.calls, 0)
+        res, n = self._digest(True, mock.Mock())
+        self.assertGreaterEqual(n, 2)
+        before = db.kv_get("next_issue")
+        with self.assertRaises(RuntimeError): self._digest(False, mock.Mock(side_effect=RuntimeError("ingest 500")))
+        self.assertEqual(db.kv_get("next_issue"), before); self.assertEqual(self.calls, 0)
+
     def test_budget(self):
         r = llm.Run("t", 0.10)
         r.spent = 0.09

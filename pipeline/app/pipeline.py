@@ -143,6 +143,7 @@ def run_digest(dry, now=None, since=None):
     try:
         publish.ingest(posts)
     except Exception as e:
+        if not config.TELEGRAM_ENABLED: raise   # the blog is the only output: retry the slot instead of losing the issue
         site_ok = False; report["ingest_error"] = config.redact(e)[:200]
     if publish.sheets_enabled():
         try: publish.sheet_rows(render.sheet_rows(day, items, extra.get("try_today")))
@@ -153,9 +154,12 @@ def run_digest(dry, now=None, since=None):
         db.mark_seen([s["url"] for s in it["sources"]], it["title"], "digest", day.isoformat())
     db.kv_set("next_issue", issue_no + 1)
     db.kv_set("last_digest_at", now.isoformat())
-    first = publish.tg_send(_digest_msg(issue_no, extra.get("top_summary", ""), site_ok, items, sheet_note))
-    for part in publish.chunks(md):
-        publish.tg_send(publish.md_to_tg_html(part), reply_to=first)
+    if config.TELEGRAM_ENABLED:
+        first = publish.tg_send(_digest_msg(issue_no, extra.get("top_summary", ""), site_ok, items, sheet_note))
+        for part in publish.chunks(md):
+            publish.tg_send(publish.md_to_tg_html(part), reply_to=first)
+    else:
+        print("[digest] TELEGRAM_ENABLED=false -> published without Telegram")
     return {"status": "done", **report}
 
 def _digest_msg(issue_no, top, site_ok, items, sheet_note=""):

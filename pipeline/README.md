@@ -20,6 +20,7 @@ Personal project. Runs on the personal Railway account sdukhlii-byte, project ai
 
 ## Switches
 - PUBLISHING_ENABLED=false (default): scheduled slots are logged as disabled; nothing is generated or sent. Every publish function also refuses on its own.
+- TELEGRAM_ENABLED=false: no Telegram messages at all (digest DM and alerts); blog and sheet keep working. Default true.
 - SCHEDULED_DRY_RUN=true (only with publishing off): scheduled slots run the full pipeline into /data/dryrun.
 - Sheets: off while GOOGLE_SA_JSON is empty.
 

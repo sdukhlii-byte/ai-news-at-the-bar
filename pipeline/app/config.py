@@ -46,6 +46,8 @@ INGEST_URL = os.environ.get("INGEST_URL", BLOG_URL + "/api/public/ingest")
 INGEST_KEY = os.environ.get("INGEST_KEY", "")
 
 # --- Telegram DM to Stan ---
+# false = no Telegram messages at all (digest, alerts); blog and sheet keep working
+TELEGRAM_ENABLED = _b("TELEGRAM_ENABLED", "true")
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 STAN_CHAT_ID = os.environ.get("STAN_CHAT_ID", "")
 

@@ -106,7 +106,7 @@ class H(http.server.BaseHTTPRequestHandler):
             "budget": {"month_usd": round(db.month_spend(), 3), "cap_usd": config.MONTHLY_BUDGET_USD,
                        "run_cap_digest": config.RUN_BUDGET_DIGEST_USD, "run_cap_hot": config.RUN_BUDGET_HOT_USD},
             "wired": {"openai_key": bool(config.OPENAI_API_KEY), "ingest_key": bool(config.INGEST_KEY),
-                      "telegram_dm": bool(config.TELEGRAM_BOT_TOKEN and config.STAN_CHAT_ID), "sheets": publish.sheets_enabled()},
+                      "telegram_dm": bool(config.TELEGRAM_ENABLED and config.TELEGRAM_BOT_TOKEN and config.STAN_CHAT_ID), "sheets": publish.sheets_enabled()},
             "openai": LAST["openai"], "dedup": db.counts(), "next_issue": db.kv_get("next_issue"),
             "last_result": LAST["last_result"], "last_error": LAST["last_error"], "recent_slots": db.last_slots(8),
         }, ensure_ascii=False).encode()
@@ -118,7 +118,7 @@ def main():
         if r["status"] == "running": db.slot_set(r["key"], "retry", r["attempts"], error="interrupted by restart")
     print(f"[start] publishing_enabled={config.PUBLISHING_ENABLED} scheduled_dry_run={config.SCHEDULED_DRY_RUN} "
           f"digest={config.DIGEST_TIMES} hot={config.HOT_TIMES} tz={config.TZ} sheets={publish.sheets_enabled()} "
-          f"telegram_dm={bool(config.TELEGRAM_BOT_TOKEN and config.STAN_CHAT_ID)} budget={config.MONTHLY_BUDGET_USD}")
+          f"telegram_dm={bool(config.TELEGRAM_ENABLED and config.TELEGRAM_BOT_TOKEN and config.STAN_CHAT_ID)} budget={config.MONTHLY_BUDGET_USD}")
     threading.Thread(target=lambda: http.server.ThreadingHTTPServer(("0.0.0.0", config.PORT), H).serve_forever(), daemon=True).start()
     while True:
         try: tick()
